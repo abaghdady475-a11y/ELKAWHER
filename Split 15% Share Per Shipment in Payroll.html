@@ -1,0 +1,2887 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>الكوثر للخدمات اللوجستية والشحن الدولي — PortPath Freight Edition</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Cairo', 'Inter', 'system-ui', 'sans-serif'],
+                        mono: ['Inter', 'ui-monospace', 'SFMono-Regular', 'monospace']
+                    },
+                    colors: {
+                        navy: {
+                            950: '#09090b',
+                            900: '#121216',
+                            800: '#1f1f26'
+                        },
+                        marine: {
+                            700: '#b91c1c',
+                            600: '#dc2626',
+                            100: '#450a0a',
+                            50: '#2a0808'
+                        },
+                        gold: {
+                            600: '#b91c1c',
+                            500: '#ef4444',
+                            100: '#450a0a'
+                        }
+                    }
+                }
+            }
+        };
+    </script>
+    <style>
+        body {
+            background: radial-gradient(circle at top right, #1a0608 0%, #0f0f12 45%, #050505 100%) !important;
+            color: #f8fafc !important;
+            overflow-x: hidden;
+        }
+        .glass-card {
+            background: rgba(18, 18, 22, 0.94) !important;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(220, 38, 38, 0.25) !important;
+            box-shadow: 0 10px 25px -12px rgba(220, 38, 38, 0.22);
+            color: #f8fafc;
+        }
+        /* Global Black & Red surface overrides for crisp high-contrast dark mode */
+        .bg-white, .bg-slate-50, .bg-slate-50\/70, .bg-slate-50\/80 {
+            background-color: #111114 !important;
+            color: #f8fafc;
+        }
+        .bg-slate-100, .bg-slate-200 {
+            background-color: #1e1e24 !important;
+            color: #f4f4f5;
+        }
+        .border-slate-100, .border-slate-200, .border-slate-200\/80, .border-slate-200\/90, .border-slate-300 {
+            border-color: #27272a !important;
+        }
+        .divide-slate-100 > :not([hidden]) ~ :not([hidden]) {
+            border-color: #27272a !important;
+        }
+        .text-slate-900, .text-slate-800, .text-slate-700, .text-navy-950 {
+            color: #f4f4f5 !important;
+        }
+        .text-slate-600, .text-slate-500, .text-slate-400 {
+            color: #a1a1aa !important;
+        }
+        .text-marine-700, .text-amber-300, .text-teal-100\/85, .text-teal-200 {
+            color: #f87171 !important;
+        }
+        input, select, textarea {
+            background-color: #18181b !important;
+            color: #f8fafc !important;
+            border-color: #3f3f46 !important;
+        }
+        input::placeholder, textarea::placeholder {
+            color: #71717a !important;
+        }
+        input:focus, select:focus, textarea:focus {
+            border-color: #dc2626 !important;
+            outline: none !important;
+            box-shadow: 0 0 0 2px rgba(220, 38, 38, 0.25);
+        }
+        thead {
+            background-color: #0f0f13 !important;
+            color: #f4f4f5 !important;
+            border-bottom: 1px solid rgba(220, 38, 38, 0.35) !important;
+        }
+        tbody tr:hover {
+            background-color: rgba(220, 38, 38, 0.08) !important;
+        }
+        header {
+            background: linear-gradient(to left, #09090b, #140507, #991b1b) !important;
+            border-bottom: 1px solid rgba(220, 38, 38, 0.45) !important;
+        }
+        #sidebarNav {
+            background: #09090b !important;
+            border-left: 1px solid rgba(220, 38, 38, 0.28) !important;
+        }
+        ::-webkit-scrollbar {
+            width: 7px;
+            height: 7px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #09090b;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #991b1b;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #dc2626;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col bg-[#09090b] text-slate-100">
+    <!-- نافذة إدارة ومرفقات مستندات الشحنة (Add Document) -->
+    <div id="documentsModal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden flex items-center justify-center p-4 overflow-y-auto">
+        <div class="w-full max-w-2xl bg-[#111114] rounded-3xl shadow-2xl border border-red-900/50 overflow-hidden my-auto">
+            <div class="bg-gradient-to-l from-[#09090b] via-[#140507] to-[#991b1b] text-white px-6 py-4 flex items-center justify-between gap-3 border-b border-red-900/40">
+                <div class="min-w-0">
+                    <h3 id="docsModalTitle" class="text-base font-black truncate">مستندات الشحنة</h3>
+                    <p id="docsModalSubtitle" class="text-[11px] text-red-200 font-semibold truncate mt-0.5">—</p>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                    <span id="docsModalCountBadge" class="px-2.5 py-1 rounded-full bg-black/40 border border-red-400/30 text-xs font-mono font-extrabold text-red-200">0 ملف</span>
+                    <button type="button" onclick="closeDocumentsModal()" class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-black transition">
+                        إغلاق ×
+                    </button>
+                </div>
+            </div>
+
+            <div class="p-6 space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-3 p-4 rounded-2xl border border-dashed border-red-700/60 bg-zinc-950/70">
+                    <div class="text-xs">
+                        <div class="font-black text-white">إضافة مستند جديد (PDF, صور, Excel, Word, أو أي ملف)</div>
+                        <div class="text-[11px] text-zinc-400 mt-0.5">يُفضّل أن يكون حجم الملف أقل من 2MB للحفظ السريع في المتصفح</div>
+                    </div>
+                    <label for="modalDocFileInput" class="px-4 py-2 rounded-xl bg-red-700 hover:bg-red-600 text-white text-xs font-black cursor-pointer shadow-sm transition shrink-0">
+                        + اختيار ملفات
+                    </label>
+                    <input type="file" id="modalDocFileInput" multiple onchange="handleModalDocUpload(event)" class="hidden" />
+                </div>
+
+                <div id="docsModalList" class="space-y-2.5 max-h-80 overflow-y-auto"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة معاينة المستند -->
+    <div id="docPreviewModal" class="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm hidden flex items-center justify-center p-4">
+        <div class="w-full max-w-4xl h-[82vh] bg-[#111114] rounded-3xl shadow-2xl border border-red-900/50 overflow-hidden flex flex-col">
+            <div class="bg-gradient-to-l from-[#09090b] via-[#140507] to-[#991b1b] text-white px-6 py-4 flex items-center justify-between gap-3 border-b border-red-900/40 shrink-0">
+                <div class="min-w-0">
+                    <div id="docPreviewTitle" class="text-sm font-black truncate">—</div>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                    <a id="docPreviewDownloadLink" href="#" download="" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold transition">
+                        تحميل
+                    </a>
+                    <button type="button" onclick="closeDocPreviewModal()" class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-black transition">
+                        إغلاق ×
+                    </button>
+                </div>
+            </div>
+            <div id="docPreviewBody" class="flex-1 bg-slate-100 overflow-auto flex items-center justify-center p-4"></div>
+        </div>
+    </div>
+
+    <!-- شاشة تسجيل الدخول الإجبارية (اسم المستخدم ثابت لا يُعدّل + كلمة المرور) -->
+    <div id="loginGateModal" class="fixed inset-0 z-50 bg-navy-950/90 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+        <div class="w-full max-w-2xl bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden my-auto">
+            <div class="bg-gradient-to-l from-navy-950 via-navy-900 to-marine-700 text-white p-6">
+                <div class="text-xs font-extrabold text-amber-300">الكوثر للخدمات اللوجستية والشحن الدولي</div>
+                <h2 class="text-xl font-black mt-1">تسجيل الدخول إلى النظام</h2>
+                <p class="text-xs text-teal-100/85 mt-1">اختر حسابك لتثبيت اسم المستخدم تلقائياً (غير قابل للتعديل) ثم أدخل كلمة المرور</p>
+            </div>
+            <form id="authLoginForm" onsubmit="handleAuthLogin(event)" class="p-6 space-y-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label for="authAccountPicker" class="block text-xs font-extrabold text-slate-700 mb-1">اختر الموظف لتثبيت اسم المستخدم</label>
+                        <select id="authAccountPicker" onchange="syncLockedUsernameFromPicker()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50 text-xs font-bold focus:bg-white focus:outline-none focus:border-marine-600">
+                            <option value="owner.elkawther">محمد ابراهيم (Owner)</option>
+                            <option value="ceo.freight">يوسف محمد (CEO)</option>
+                            <option value="ahmed.sysadmin">أحمد محمد (مطور السيستم)</option>
+                            <option value="acc.ledger">أحمد حمدي (محاسب)</option>
+                            <option value="eyad.bookings">إياد (سيلز)</option>
+                            <option value="elqassas.cargo">أحمد القصاص (سيلز)</option>
+                            <option value="wael.shipping">وائل (سيلز)</option>
+                            <option value="karim.maritime">كريم (سيلز)</option>
+                            <option value="basel.portops">باسل (موظف لوجيستك)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="authUsernameInput" class="block text-xs font-extrabold text-slate-700 mb-1">اسم المستخدم (ثابت وغير قابل للتعديل)</label>
+                        <input type="text" id="authUsernameInput" readonly tabindex="-1" aria-readonly="true" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-100 text-slate-800 text-xs font-mono font-black cursor-not-allowed select-none" />
+                    </div>
+                </div>
+                <div>
+                    <label for="authPasswordInput" class="block text-xs font-extrabold text-slate-700 mb-1">كلمة المرور (Password) *</label>
+                    <div class="flex flex-col sm:flex-row sm:items-center gap-3">
+                        <input type="password" id="authPasswordInput" required placeholder="أدخل كلمة المرور" class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50 text-xs font-bold focus:bg-white focus:outline-none focus:border-marine-600" />
+                        <label for="authRememberMeInput" class="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl border border-red-900/60 bg-zinc-900 hover:bg-zinc-800 text-xs font-extrabold text-red-400 cursor-pointer select-none shrink-0 transition">
+                            <input type="checkbox" id="authRememberMeInput" class="w-4 h-4 accent-red-600 rounded cursor-pointer" />
+                            <span>Remember me (تذكرني)</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- دليل بيانات الدخول للموظفين -->
+                <div class="border border-slate-200 rounded-2xl overflow-hidden">
+                    <div class="bg-slate-50 px-3.5 py-2 text-[11px] font-black text-navy-950 border-b border-slate-200">
+                        دليل حسابات الموظفين (انقر على أي صف لتثبيت اسم المستخدم تلقائياً)
+                    </div>
+                    <div class="max-h-44 overflow-y-auto">
+                        <table class="w-full text-right text-[11px]">
+                            <thead class="bg-white text-slate-500 border-b border-slate-100">
+                                <tr>
+                                    <th class="py-2 px-3 font-extrabold">الاسم</th>
+                                    <th class="py-2 px-3 font-extrabold">الدور الوظيفي</th>
+                                    <th class="py-2 px-3 font-extrabold">Username (ثابت)</th>
+                                </tr>
+                            </thead>
+                            <tbody id="loginCredentialsGuideBody" class="divide-y divide-slate-100"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div id="authErrorBanner" class="hidden p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-extrabold"></div>
+                <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-l from-navy-950 to-marine-700 hover:opacity-95 text-white text-xs font-black shadow transition">
+                    دخول إلى النظام
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- الشريط العلوي -->
+    <header class="sticky top-0 z-30 bg-gradient-to-l from-navy-950 via-navy-900 to-marine-700 text-white border-b border-white/10 shadow-md">
+        <div class="max-w-[1600px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+                <button type="button" id="mobileMenuBtn" onclick="toggleMobileSidebar()" class="lg:hidden p-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white transition" aria-label="القائمة">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M4 6h16M4 12h16M4 18h16" />
+                    </svg>
+                </button>
+                <div class="h-12 sm:h-13 px-6 sm:px-10 md:px-14 min-w-[260px] sm:min-w-[380px] md:min-w-[500px] flex items-center justify-center gap-4 sm:gap-6 shrink-0">
+                    <svg class="w-9 h-9 sm:w-10 sm:h-10 shrink-0" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="شعار EL-KAWTHER LOGISTICS">
+                        <path d="M8 10H31V17H15V47H31V54H8V10Z" fill="#dc2626"/>
+                        <path d="M21 22H27V42H21V22Z" fill="#dc2626"/>
+                        <path d="M55 10L33 32L55 54H44L25 35V29L44 10H55Z" fill="#ef4444"/>
+                        <path d="M58 21L47 32L58 43H51L40 32L51 21H58Z" fill="#b91c1c"/>
+                    </svg>
+                    <div class="leading-none text-left select-none flex items-baseline gap-3 sm:gap-4 whitespace-nowrap" dir="ltr">
+                        <span class="text-base sm:text-xl md:text-2xl font-black tracking-[0.12em] text-white">EL-KAWTHER</span>
+                        <span class="text-xs sm:text-sm md:text-base font-extrabold tracking-[0.38em] text-red-500">LOGISTICS</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+                <div class="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white/10 border border-white/15 text-xs">
+                    <span class="text-amber-300 font-bold">خزنة $:</span>
+                    <span id="headerVaultUsd" class="font-mono font-extrabold text-white">$0.00</span>
+                    <span class="text-white/30">|</span>
+                    <span class="text-teal-200 font-bold">ج.م:</span>
+                    <span id="headerVaultEgp" class="font-mono font-extrabold text-white">0.00 ج.م</span>
+                </div>
+
+                <div class="flex items-center gap-2 bg-white text-navy-950 px-3 py-1.5 rounded-xl shadow-sm">
+                    <span class="text-[11px] font-bold text-slate-500 hidden md:inline">المستخدم:</span>
+                    <span id="headerActiveUserBadge" class="text-xs font-extrabold text-navy-950">غير مسجل</span>
+                </div>
+
+                <button type="button" onclick="openLoginModal()" class="px-3 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-navy-950 text-xs font-black shadow-sm transition shrink-0">
+                    تسجيل دخول / تبديل
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- خلفية القائمة الجانبية للموبايل -->
+    <div id="sidebarBackdrop" onclick="toggleMobileSidebar(false)" class="fixed inset-0 bg-slate-950/40 z-30 hidden lg:hidden"></div>
+
+    <!-- الهيكل الرئيسي -->
+    <div class="max-w-[1600px] w-full mx-auto flex-1 flex items-start">
+
+        <!-- القائمة الجانبية الثابتة في الجنب -->
+        <aside id="sidebarNav" class="fixed lg:sticky top-16 right-0 z-40 h-[calc(100vh-4rem)] w-64 glass-card border-l border-slate-200/80 p-3.5 flex flex-col justify-between transition-transform duration-200 translate-x-full lg:translate-x-0 shrink-0 overflow-y-auto">
+            <nav id="navLinksContainer" class="space-y-1"></nav>
+
+            <div class="pt-4 mt-4 border-t border-slate-200/70 space-y-2">
+                <div class="px-3 py-2.5 rounded-xl bg-gradient-to-br from-navy-950 to-navy-800 text-white shadow-sm">
+                    <div class="text-[10px] font-bold text-teal-200">الحساب النشط حالياً</div>
+                    <div id="sidebarActiveUserLabel" class="text-xs font-black text-white mt-0.5">محمد ابراهيم</div>
+                    <div id="sidebarActiveRoleLabel" class="text-[11px] text-amber-300 font-bold mt-0.5">Owner (صاحب الشركة)</div>
+                </div>
+                <button type="button" onclick="openLoginModal()" class="w-full px-3 py-2 rounded-xl bg-navy-950 hover:bg-navy-800 text-white text-xs font-extrabold transition">
+                    تبديل المستخدم بكلمة مرور
+                </button>
+            </div>
+        </aside>
+
+        <!-- منطقة المحتوى الرئيسية -->
+        <main class="flex-1 min-w-0 p-4 sm:p-6 space-y-6">
+
+            <!-- 1. نظرة عامة -->
+            <section id="tab-overview" class="tab-section space-y-6"></section>
+
+            <!-- 2. الشحنات (3 مراحل) -->
+            <section id="tab-shipments" class="tab-section hidden space-y-5">
+                <div class="glass-card rounded-2xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4">
+                    <div>
+                        <button type="button" onclick="switchTab('shipments')" class="text-lg sm:text-xl font-black text-navy-950 hover:text-marine-700 transition text-right">
+                            إدارة الشحنات (3 مراحل)
+                        </button>
+                        <p class="text-xs text-slate-500 mt-0.5">
+                            <button type="button" onclick="setShipmentStageFilter('requests')" class="underline hover:text-marine-700 font-bold">طلبات شغل</button> •
+                            <button type="button" onclick="setShipmentStageFilter('booked')" class="underline hover:text-marine-700 font-bold">شحنات محجوزة</button> •
+                            <button type="button" onclick="setShipmentStageFilter('sailed')" class="underline hover:text-marine-700 font-bold">شحنات مشيت من الميناء</button>
+                        </p>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2.5 w-full sm:w-auto">
+                        <div class="relative flex-1 sm:w-72">
+                            <input type="text" id="shipmentSearchInput" oninput="renderShipmentsTab()" placeholder="بحث برقم الحجز، البوليصة، UCR، العميل..." class="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold focus:outline-none focus:border-marine-600" />
+                        </div>
+                        <button type="button" onclick="toggleAddShipmentForm()" class="px-4 py-2 rounded-xl bg-gradient-to-l from-marine-700 to-navy-950 hover:opacity-95 text-white text-xs font-extrabold shadow-sm transition shrink-0">
+                            + إضافة شحنة
+                        </button>
+                    </div>
+                </div>
+
+                <!-- شريط اختيار المراحل الثلاث -->
+                <div class="glass-card rounded-2xl p-3">
+                    <button type="button" onclick="setShipmentStageFilter('all')" class="text-[11px] font-extrabold text-slate-500 hover:text-marine-700 mb-2 px-1 block">
+                        اختر مرحلة لعرض شحناتها:
+                    </button>
+                    <div id="stageFilterButtons" class="grid grid-cols-1 sm:grid-cols-4 gap-2"></div>
+                </div>
+
+                <!-- نموذج إضافة شحنة -->
+                <div id="shipmentFormPanel" class="hidden bg-white rounded-2xl border border-marine-200 p-5 shadow-sm space-y-4">
+                    <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                        <h3 id="shipmentFormTitle" class="text-sm font-black text-navy-950">إضافة شحنة جديدة</h3>
+                        <button type="button" onclick="closeShipmentForm()" class="text-xs font-bold text-slate-500 hover:text-rose-600">إغلاق ×</button>
+                    </div>
+
+                    <form id="shipmentForm" onsubmit="handleSaveShipmentForm(event)" class="space-y-4">
+                        <input type="hidden" id="shipFormId" value="" />
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+                            <div>
+                                <label class="block text-[11px] font-extrabold text-slate-700 mb-1">رقم الحجز (Booking No.) *</label>
+                                <input type="text" id="shipBookNo" required placeholder="مثال: 281990011" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold focus:bg-white focus:outline-none focus:border-marine-600" />
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-extrabold text-slate-700 mb-1">رقم البوليصة (B/L No.)</label>
+                                <input type="text" id="shipBlNo" placeholder="مثال: BL-EG-9941" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold focus:bg-white focus:outline-none focus:border-marine-600" />
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-extrabold text-slate-700 mb-1">رقم UCR</label>
+                                <input type="text" id="shipUcrNo" placeholder="مثال: 6EG00192837465" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-mono font-bold focus:bg-white focus:outline-none focus:border-marine-600" />
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-extrabold text-slate-700 mb-1">اسم العميل *</label>
+                                <input type="text" id="shipperName" required oninput="autoFillSalesByCustomer(this.value)" placeholder="مثال: ACMA أو Herbocal" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold focus:bg-white focus:outline-none focus:border-marine-600" />
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-extrabold text-slate-700 mb-1">السيلز المسؤول</label>
+                                <select id="shipSalesRep" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold focus:bg-white focus:outline-none focus:border-marine-600">
+                                    <option value="إياد">إياد</option>
+                                    <option value="أحمد القصاص">أحمد القصاص</option>
+                                    <option value="وائل">وائل</option>
+                                    <option value="كريم">كريم</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-extrabold text-slate-700 mb-1">ميناء القيام (POL) *</label>
+                                <input type="text" id="shipPol" required value="PSDE" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold focus:bg-white focus:outline-none focus:border-marine-600" />
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-extrabold text-slate-700 mb-1">ميناء الوصول (POD) *</label>
+                                <input type="text" id="shipPod" required placeholder="مثال: CHENNAI" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold focus:bg-white focus:outline-none focus:border-marine-600" />
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-extrabold text-slate-700 mb-1">المرحلة</label>
+                                <select id="shipStage" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold focus:bg-white focus:outline-none focus:border-marine-600">
+                                    <option value="requests">طلبات شغل</option>
+                                    <option value="booked">شحنات محجوزة</option>
+                                    <option value="sailed">شحنات مشيت من الميناء</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-extrabold text-slate-700 mb-1">عدد الحاويات *</label>
+                                <input type="number" id="shipContainers" min="1" step="1" required value="1" oninput="updateFormTotalsPreview()" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold focus:bg-white focus:outline-none focus:border-marine-600" />
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-extrabold text-slate-700 mb-1">الخط الملاحي</label>
+                                <input type="text" id="shipLine" value="Maersk" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold focus:bg-white focus:outline-none focus:border-marine-600" />
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-extrabold text-slate-700 mb-1">موعد / حالة الشحنة</label>
+                                <input type="text" id="shipEta" value="DEC / NOV" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold focus:bg-white focus:outline-none focus:border-marine-600" />
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-extrabold text-slate-700 mb-1">تكلفة الشحنة الواحدة ($)</label>
+                                <input type="number" id="shipCostPerUnit" min="0" step="0.01" value="0" oninput="updateFormTotalsPreview()" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold focus:bg-white focus:outline-none focus:border-marine-600" />
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-extrabold text-slate-700 mb-1">العائد من العميل للشحنة الواحدة ($)</label>
+                                <input type="number" id="shipSellPerUnit" min="0" step="0.01" value="0" oninput="updateFormTotalsPreview()" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold focus:bg-white focus:outline-none focus:border-marine-600" />
+                            </div>
+                            <div class="sm:col-span-2 lg:col-span-3">
+                                <label for="shipDocumentsInput" class="block text-[11px] font-extrabold text-slate-700 mb-1">مرفقات / مستندات الشحنة (اختياري — Add Document)</label>
+                                <input type="file" id="shipDocumentsInput" multiple class="w-full px-3 py-1.5 rounded-xl border border-dashed border-marine-300 bg-marine-50/40 text-xs font-bold file:ml-3 file:py-1 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-extrabold file:bg-navy-950 file:text-white hover:file:bg-navy-800 cursor-pointer" />
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-slate-50 p-3.5 rounded-xl border border-slate-200/80">
+                            <div>
+                                <div class="text-[11px] font-bold text-slate-500">إجمالي التكاليف</div>
+                                <div id="previewTotalCost" class="text-sm font-black font-mono text-rose-700 mt-0.5">$0.00</div>
+                            </div>
+                            <div>
+                                <div class="text-[11px] font-bold text-slate-500">إجمالي العائد Total Revenue</div>
+                                <div id="previewTotalRevenue" class="text-sm font-black font-mono text-emerald-700 mt-0.5">$0.00</div>
+                            </div>
+                            <div>
+                                <div class="text-[11px] font-bold text-slate-500">الربح الإجمالي المبدئي ($)</div>
+                                <div id="previewGrossProfit" class="text-sm font-black font-mono text-navy-950 mt-0.5">$0.00</div>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center justify-end gap-2.5">
+                            <button type="button" onclick="closeShipmentForm()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-extrabold">إلغاء</button>
+                            <button type="submit" class="px-5 py-2 rounded-xl bg-marine-700 hover:bg-marine-600 text-white text-xs font-extrabold shadow-sm">حفظ الشحنة</button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- حاوية المراحل الثلاث -->
+                <div id="shipmentsStagesContainer" class="space-y-6"></div>
+            </section>
+
+            <!-- 3. التحصيل وحالة سداد الشحنات (قسمين: اللي ادفعوا / اللي لسه) -->
+            <section id="tab-collection" class="tab-section hidden space-y-5">
+                <div class="bg-white rounded-2xl border border-slate-200/90 p-4 sm:p-5 shadow-sm flex flex-wrap items-center justify-between gap-4">
+                    <div>
+                        <button type="button" onclick="switchTab('collection')" class="text-lg sm:text-xl font-black text-navy-950 hover:text-marine-700 transition text-right">
+                            التحصيل وحالة سداد الشحنات
+                        </button>
+                        <p class="text-xs text-slate-500 mt-0.5">
+                            <button type="button" onclick="setCollectionFilter('paid')" class="underline text-emerald-700 font-extrabold mx-1">اللي ادفعوا</button> •
+                            <button type="button" onclick="setCollectionFilter('unpaid')" class="underline text-amber-700 font-extrabold mx-1">اللي لسه مادفعوش</button>
+                        </p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button type="button" id="btnFilterPaid" onclick="setCollectionFilter('paid')" class="px-4 py-2 rounded-xl text-xs font-extrabold transition bg-slate-100 hover:bg-slate-200 text-slate-700">
+                            اللي ادفعوا
+                        </button>
+                        <button type="button" id="btnFilterUnpaid" onclick="setCollectionFilter('unpaid')" class="px-4 py-2 rounded-xl text-xs font-extrabold transition bg-amber-500 text-white shadow-sm">
+                            اللي لسه مادفعوش
+                        </button>
+                    </div>
+                </div>
+
+                <div id="collectionSummaryCards" class="grid grid-cols-1 sm:grid-cols-3 gap-4"></div>
+
+                <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden">
+                    <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+                        <button type="button" onclick="switchTab('collection')" id="collectionTableTitle" class="text-sm font-black text-navy-950 hover:text-marine-700 transition">اللي لسه مادفعوش</button>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-right text-xs">
+                            <thead class="bg-slate-50 text-slate-600 border-b border-slate-200">
+                                <tr>
+                                    <th class="py-3 px-4 font-extrabold">رقم الحجز</th>
+                                    <th class="py-3 px-4 font-extrabold">رقم البوليصة</th>
+                                    <th class="py-3 px-4 font-extrabold">UCR</th>
+                                    <th class="py-3 px-4 font-extrabold">العميل</th>
+                                    <th class="py-3 px-4 font-extrabold">السيلز</th>
+                                    <th class="py-3 px-4 font-extrabold">المرحلة</th>
+                                    <th class="py-3 px-4 font-extrabold">إجمالي العائد ($)</th>
+                                    <th class="py-3 px-4 font-extrabold">الحالة</th>
+                                    <th class="py-3 px-4 font-extrabold">إجراءات</th>
+                                </tr>
+                            </thead>
+                            <tbody id="collectionTableBody" class="divide-y divide-slate-100"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 4. الحسابات والضرائب (محصور في محمد ابراهيم، يوسف محمد، أحمد محمد) -->
+            <section id="tab-accounts" class="tab-section hidden space-y-5">
+                <div class="bg-white rounded-2xl border border-slate-200/90 p-4 sm:p-5 shadow-sm">
+                    <button type="button" onclick="switchTab('accounts')" class="text-lg sm:text-xl font-black text-navy-950 hover:text-marine-700 transition text-right">
+                        الحسابات والضرائب وصافي الربح
+                    </button>
+                    <p class="text-xs text-slate-500 mt-0.5">
+                        يُحتسب للشحنات التي خرجت من الميناء فقط: خصم ضرائب 3%، ثم عمولة 10% ونسبة 15% من الصافي بعد الضرائب، وصافي الربح بعد العمولات والضرائب.
+                    </p>
+                </div>
+
+                <div id="accountsSummaryCards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4"></div>
+
+                <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden">
+                    <div class="px-5 py-4 border-b border-slate-100">
+                        <button type="button" onclick="switchTab('accounts')" class="text-sm font-black text-navy-950 hover:text-marine-700 transition">تفاصيل أرباح وضرائب الشحنات الخارجة من الميناء</button>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-right text-xs">
+                            <thead class="bg-slate-50 text-slate-600 border-b border-slate-200">
+                                <tr>
+                                    <th class="py-3 px-4 font-extrabold">رقم الحجز</th>
+                                    <th class="py-3 px-4 font-extrabold">رقم البوليصة (B/L)</th>
+                                    <th class="py-3 px-4 font-extrabold">UCR</th>
+                                    <th class="py-3 px-4 font-extrabold">العميل / السيلز</th>
+                                    <th class="py-3 px-4 font-extrabold">إجمالي العائد</th>
+                                    <th class="py-3 px-4 font-extrabold">إجمالي التكاليف</th>
+                                    <th class="py-3 px-4 font-extrabold">الربح الإجمالي</th>
+                                    <th class="py-3 px-4 font-extrabold">ضرائب (3%)</th>
+                                    <th class="py-3 px-4 font-extrabold">الصافي بعد الضرائب</th>
+                                    <th class="py-3 px-4 font-extrabold">عمولة (10%)</th>
+                                    <th class="py-3 px-4 font-extrabold">نسبة (15%)</th>
+                                    <th class="py-3 px-4 font-extrabold">صافي الربح بعد العمولات والضرائب</th>
+                                    <th class="py-3 px-4 font-extrabold">حالة السداد</th>
+                                    <th class="py-3 px-4 font-extrabold">إجراءات</th>
+                                </tr>
+                            </thead>
+                            <tbody id="accountsTableBody" class="divide-y divide-slate-100"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 5. المرتبات والعمولات (محصور في محمد ابراهيم، أحمد محمد، يوسف محمد) -->
+            <section id="tab-payroll" class="tab-section hidden space-y-5">
+                <div class="bg-white rounded-2xl border border-slate-200/90 p-4 sm:p-5 shadow-sm">
+                    <button type="button" onclick="switchTab('payroll')" class="text-lg sm:text-xl font-black text-navy-950 hover:text-marine-700 transition text-right">
+                        المرتبات والعمولات
+                    </button>
+                    <p class="text-xs text-slate-500 mt-0.5">
+                        متاحة فقط لمحمد ابراهيم وأحمد محمد ويوسف محمد — تحديد راتب كل موظف وخصمه مباشرة من الخزنة، بالإضافة إلى عمولة السيلز (10%) ونسبة 15%.
+                    </p>
+                </div>
+
+                <div id="payrollCardsContainer" class="space-y-5"></div>
+            </section>
+
+            <!-- 5B. صافي الربح حسب حالة السداد (محصور في محمد ابراهيم، يوسف محمد، أحمد محمد) -->
+            <section id="tab-profit-status" class="tab-section hidden space-y-5">
+                <div class="bg-white rounded-2xl border border-slate-200/90 p-4 sm:p-5 shadow-sm">
+                    <button type="button" onclick="switchTab('profit-status')" class="text-lg sm:text-xl font-black text-navy-950 hover:text-marine-700 transition text-right">
+                        صافي الربح (سددت / لسه مدفعوش / التوتال)
+                    </button>
+                    <p class="text-xs text-slate-500 mt-0.5">
+                        متاحة حصراً لمحمد ابراهيم ويوسف محمد وأحمد محمد — توضح صافي الربح للعملاء اللي سددت، واللي لسه مدفعوش، والتوتال الإجمالي.
+                    </p>
+                </div>
+
+                <div id="profitStatusSummaryCards" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+
+                <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden">
+                    <div class="px-5 py-4 border-b border-slate-100">
+                        <button type="button" onclick="switchTab('profit-status')" class="text-sm font-black text-navy-950 hover:text-marine-700 transition">تفاصيل صافي الربح حسب حالة سداد العميل</button>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-right text-xs">
+                            <thead class="bg-slate-50 text-slate-600 border-b border-slate-200">
+                                <tr>
+                                    <th class="py-3 px-4 font-extrabold">رقم الحجز</th>
+                                    <th class="py-3 px-4 font-extrabold">رقم البوليصة</th>
+                                    <th class="py-3 px-4 font-extrabold">UCR</th>
+                                    <th class="py-3 px-4 font-extrabold">العميل</th>
+                                    <th class="py-3 px-4 font-extrabold">السيلز</th>
+                                    <th class="py-3 px-4 font-extrabold">المرحلة</th>
+                                    <th class="py-3 px-4 font-extrabold">حالة السداد</th>
+                                    <th class="py-3 px-4 font-extrabold">إجمالي العائد</th>
+                                    <th class="py-3 px-4 font-extrabold">إجمالي التكاليف</th>
+                                    <th class="py-3 px-4 font-extrabold">صافي الربح</th>
+                                </tr>
+                            </thead>
+                            <tbody id="profitStatusTableBody" class="divide-y divide-slate-100"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 6. العملاء والسيلز -->
+            <section id="tab-customers" class="tab-section hidden space-y-5">
+                <div class="bg-white rounded-2xl border border-slate-200/90 p-4 sm:p-5 shadow-sm flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <button type="button" onclick="switchTab('customers')" class="text-lg sm:text-xl font-black text-navy-950 hover:text-marine-700 transition text-right">
+                            العملاء وربط السيلز
+                        </button>
+                        <p class="text-xs text-slate-500 mt-0.5">إدارة العملاء وتحديد السيلز المسؤول عن كل عميل تلقائياً</p>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-sm">
+                    <form id="addCustomerForm" onsubmit="handleAddCustomer(event)" class="grid grid-cols-1 sm:grid-cols-4 gap-3 items-end">
+                        <div>
+                            <label class="block text-[11px] font-extrabold text-slate-700 mb-1">اسم العميل *</label>
+                            <input type="text" id="custNameInput" required placeholder="مثال: Nile Agro" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold" />
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-extrabold text-slate-700 mb-1">السيلز المسؤول</label>
+                            <select id="custSalesInput" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold">
+                                <option value="إياد">إياد</option>
+                                <option value="أحمد القصاص">أحمد القصاص</option>
+                                <option value="وائل">وائل</option>
+                                <option value="كريم">كريم</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-extrabold text-slate-700 mb-1">الدولة / المدينة</label>
+                            <input type="text" id="custCountryInput" placeholder="مثال: الإمارات" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold" />
+                        </div>
+                        <button type="submit" class="px-4 py-2 rounded-xl bg-navy-950 hover:bg-navy-800 text-white text-xs font-extrabold">
+                            + إضافة عميل
+                        </button>
+                    </form>
+                </div>
+
+                <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-right text-xs">
+                            <thead class="bg-slate-50 text-slate-600 border-b border-slate-200">
+                                <tr>
+                                    <th class="py-3 px-4 font-extrabold">اسم العميل</th>
+                                    <th class="py-3 px-4 font-extrabold">السيلز المسؤول</th>
+                                    <th class="py-3 px-4 font-extrabold">الدولة</th>
+                                    <th class="py-3 px-4 font-extrabold">عدد الشحنات</th>
+                                    <th class="py-3 px-4 font-extrabold">إجراءات</th>
+                                </tr>
+                            </thead>
+                            <tbody id="customersTableBody" class="divide-y divide-slate-100"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 7. المصاريف -->
+            <section id="tab-expenses" class="tab-section hidden space-y-5">
+                <div class="bg-white rounded-2xl border border-slate-200/90 p-4 sm:p-5 shadow-sm">
+                    <button type="button" onclick="switchTab('expenses')" class="text-lg sm:text-xl font-black text-navy-950 hover:text-marine-700 transition text-right">
+                        المصاريف التشغيلية والإدارية
+                    </button>
+                    <p class="text-xs text-slate-500 mt-0.5">تسجيل المصاريف وخصمها من الخزنة</p>
+                </div>
+
+                <div class="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-sm">
+                    <form id="addExpenseForm" onsubmit="handleAddExpense(event)" class="grid grid-cols-1 sm:grid-cols-5 gap-3 items-end">
+                        <div>
+                            <label class="block text-[11px] font-extrabold text-slate-700 mb-1">البند / الوصف *</label>
+                            <input type="text" id="expTitleInput" required placeholder="مثال: إيجار المكتب أو دمغة" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold" />
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-extrabold text-slate-700 mb-1">المبلغ *</label>
+                            <input type="number" id="expAmountInput" min="0.01" step="0.01" required placeholder="0.00" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold" />
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-extrabold text-slate-700 mb-1">العملة</label>
+                            <select id="expCurrencyInput" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold">
+                                <option value="USD">دولار ($)</option>
+                                <option value="EGP">جنيه مصري (ج.م)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-extrabold text-slate-700 mb-1">التاريخ</label>
+                            <input type="date" id="expDateInput" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold" />
+                        </div>
+                        <button type="submit" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold">
+                            + تسجيل مصروف
+                        </button>
+                    </form>
+                </div>
+
+                <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-right text-xs">
+                            <thead class="bg-slate-50 text-slate-600 border-b border-slate-200">
+                                <tr>
+                                    <th class="py-3 px-4 font-extrabold">البند</th>
+                                    <th class="py-3 px-4 font-extrabold">المبلغ</th>
+                                    <th class="py-3 px-4 font-extrabold">التاريخ</th>
+                                    <th class="py-3 px-4 font-extrabold">بواسطة</th>
+                                    <th class="py-3 px-4 font-extrabold">إجراءات</th>
+                                </tr>
+                            </thead>
+                            <tbody id="expensesTableBody" class="divide-y divide-slate-100"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 8. الخزنة -->
+            <section id="tab-vault" class="tab-section hidden space-y-5">
+                <div class="bg-white rounded-2xl border border-slate-200/90 p-4 sm:p-5 shadow-sm">
+                    <button type="button" onclick="switchTab('vault')" class="text-lg sm:text-xl font-black text-navy-950 hover:text-marine-700 transition text-right">
+                        الخزنة وحركة النقدية
+                    </button>
+                    <p class="text-xs text-slate-500 mt-0.5">يبدأ رصيد الخزنة من 0 ويتحدث مع التحصيل والمدفوعات والسحوبات</p>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div class="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-sm">
+                        <div class="text-xs font-bold text-slate-500">رصيد الخزنة الحالي — الدولار الأمريكي</div>
+                        <div id="vaultUsdBalanceCard" class="text-2xl font-black font-mono text-emerald-700 mt-1">$0.00</div>
+                    </div>
+                    <div class="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-sm">
+                        <div class="text-xs font-bold text-slate-500">رصيد الخزنة الحالي — الجنيه المصري</div>
+                        <div id="vaultEgpBalanceCard" class="text-2xl font-black font-mono text-navy-950 mt-1">0.00 ج.م</div>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-sm">
+                    <h3 class="text-sm font-black text-navy-950 mb-3">إضافة حركة يدوية للخزنة (إيداع / سحب)</h3>
+                    <form id="vaultTxForm" onsubmit="handleVaultTx(event)" class="grid grid-cols-1 sm:grid-cols-5 gap-3 items-end">
+                        <div>
+                            <label class="block text-[11px] font-extrabold text-slate-700 mb-1">النوع</label>
+                            <select id="vaultTxType" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold">
+                                <option value="deposit">إيداع (+)</option>
+                                <option value="withdraw">سحب (-)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-extrabold text-slate-700 mb-1">العملة</label>
+                            <select id="vaultTxCurrency" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold">
+                                <option value="USD">دولار ($)</option>
+                                <option value="EGP">جنيه مصري (ج.م)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-extrabold text-slate-700 mb-1">المبلغ *</label>
+                            <input type="number" id="vaultTxAmount" min="0.01" step="0.01" required placeholder="0.00" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold" />
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-extrabold text-slate-700 mb-1">البيان *</label>
+                            <input type="text" id="vaultTxNote" required placeholder="مثال: إيداع نقدي" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold" />
+                        </div>
+                        <button type="submit" class="px-4 py-2 rounded-xl bg-navy-950 hover:bg-navy-800 text-white text-xs font-extrabold">
+                            تنفيذ الحركة
+                        </button>
+                    </form>
+                </div>
+
+                <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden">
+                    <div class="px-5 py-4 border-b border-slate-100">
+                        <button type="button" onclick="switchTab('vault')" class="text-sm font-black text-navy-950 hover:text-marine-700 transition">سجل حركات الخزنة</button>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-right text-xs">
+                            <thead class="bg-slate-50 text-slate-600 border-b border-slate-200">
+                                <tr>
+                                    <th class="py-3 px-4 font-extrabold">التاريخ</th>
+                                    <th class="py-3 px-4 font-extrabold">النوع</th>
+                                    <th class="py-3 px-4 font-extrabold">البيان</th>
+                                    <th class="py-3 px-4 font-extrabold">المبلغ</th>
+                                    <th class="py-3 px-4 font-extrabold">المسؤول</th>
+                                </tr>
+                            </thead>
+                            <tbody id="vaultTransactionsBody" class="divide-y divide-slate-100"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 9. إنشاء فاتورة وتحميلها PDF -->
+            <section id="tab-invoice" class="tab-section hidden space-y-5">
+                <div class="bg-white rounded-2xl border border-slate-200/90 p-4 sm:p-5 shadow-sm flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <button type="button" onclick="switchTab('invoice')" class="text-lg sm:text-xl font-black text-navy-950 hover:text-marine-700 transition text-right">
+                            إنشاء فاتورة وتحميلها PDF
+                        </button>
+                        <p class="text-xs text-slate-500 mt-0.5">إصدار فاتورة متضمنة UCR والضرائب والعمولات وتحميلها بصيغة PDF</p>
+                    </div>
+                    <button type="button" onclick="downloadInvoicePdf()" class="px-4 py-2 rounded-xl bg-navy-950 hover:bg-marine-700 text-white text-xs font-black shadow transition">
+                        تحميل الفاتورة PDF
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                    <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200/90 p-5 shadow-sm space-y-3">
+                        <div>
+                            <label class="block text-[11px] font-extrabold text-slate-700 mb-1">رقم الفاتورة</label>
+                            <input type="text" id="invNoInput" value="INV-2026-001" oninput="renderInvoicePreview()" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-mono font-bold" />
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-extrabold text-slate-700 mb-1">اسم العميل</label>
+                            <input type="text" id="invCustomerInput" value="ACMA" oninput="renderInvoicePreview()" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold" />
+                        </div>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-[11px] font-extrabold text-slate-700 mb-1">رقم البوليصة (B/L)</label>
+                                <input type="text" id="invBlInput" value="BL-88001" oninput="renderInvoicePreview()" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-mono font-bold" />
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-extrabold text-slate-700 mb-1">رقم UCR</label>
+                                <input type="text" id="invUcrInput" value="6EG00192837465" oninput="renderInvoicePreview()" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-mono font-bold" />
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-[11px] font-extrabold text-slate-700 mb-1">المبلغ الأساسي ($)</label>
+                                <input type="number" id="invAmountInput" min="0" step="0.01" value="5000" oninput="renderInvoicePreview()" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-mono font-bold" />
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-extrabold text-slate-700 mb-1">الضريبة (%)</label>
+                                <input type="number" id="invTaxInput" min="0" step="0.1" value="3" oninput="renderInvoicePreview()" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-mono font-bold" />
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-extrabold text-slate-700 mb-1">وصف الخدمات</label>
+                            <textarea id="invDescInput" rows="2" oninput="renderInvoicePreview()" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold">خدمات شحن دولي وتخليص لوجستي من الكوثر</textarea>
+                        </div>
+                    </div>
+
+                    <div id="invoicePrintableCard" class="lg:col-span-7 bg-white rounded-2xl border border-slate-200/90 p-6 shadow-sm space-y-4">
+                        <div class="flex items-start justify-between border-b border-slate-200 pb-4">
+                            <div>
+                                <div class="text-lg font-black text-navy-950">الكوثر للخدمات اللوجستية والشحن الدولي</div>
+                                <div class="text-xs text-slate-500 font-bold">فاتورة رسمية — UCR & Tax Statement</div>
+                            </div>
+                            <div class="text-left font-mono">
+                                <div class="text-[11px] text-slate-500 font-bold">رقم الفاتورة</div>
+                                <div id="prevInvNo" class="text-sm font-black text-marine-700">INV-2026-001</div>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-slate-50 rounded-xl p-3.5 text-xs">
+                            <div><span class="text-slate-500 font-bold">العميل:</span> <span id="prevInvCustomer" class="font-black text-navy-950">ACMA</span></div>
+                            <div><span class="text-slate-500 font-bold">البوليصة (B/L):</span> <span id="prevInvBl" class="font-mono font-black text-navy-950">BL-88001</span></div>
+                            <div><span class="text-slate-500 font-bold">UCR:</span> <span id="prevInvUcr" class="font-mono font-black text-marine-700">6EG00192837465</span></div>
+                            <div><span class="text-slate-500 font-bold">المستخدم:</span> <span id="prevInvUser" class="font-black text-navy-950">محمد ابراهيم</span></div>
+                        </div>
+                        <div class="border border-slate-200 rounded-xl overflow-hidden text-xs">
+                            <table class="w-full text-right">
+                                <thead class="bg-slate-50 border-b border-slate-200 font-extrabold text-slate-700">
+                                    <tr>
+                                        <th class="py-2.5 px-4">البيان</th>
+                                        <th class="py-2.5 px-4">القيمة ($)</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-100">
+                                    <tr>
+                                        <td id="prevInvDesc" class="py-2.5 px-4 font-bold text-slate-800">خدمات شحن دولي وتخليص لوجستي من الكوثر</td>
+                                        <td id="prevInvSubtotal" class="py-2.5 px-4 font-mono font-black">$5,000.00</td>
+                                    </tr>
+                                    <tr>
+                                        <td id="prevInvTaxLabel" class="py-2.5 px-4 font-bold text-amber-800">ضريبة (3%)</td>
+                                        <td id="prevInvTaxVal" class="py-2.5 px-4 font-mono font-black text-amber-800">$150.00</td>
+                                    </tr>
+                                    <tr class="bg-navy-950 text-white">
+                                        <td class="py-3 px-4 font-black">الإجمالي المستحق</td>
+                                        <td id="prevInvTotal" class="py-3 px-4 font-mono font-black text-amber-300">$5,150.00</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 10. فريق العمل -->
+            <section id="tab-team" class="tab-section hidden space-y-5">
+                <div class="bg-white rounded-2xl border border-slate-200/90 p-4 sm:p-5 shadow-sm">
+                    <button type="button" onclick="switchTab('team')" class="text-lg sm:text-xl font-black text-navy-950 hover:text-marine-700 transition text-right">
+                        فريق العمل والصلاحيات
+                    </button>
+                    <p class="text-xs text-slate-500 mt-0.5">قائمة أعضاء الفريق وأدوارهم في النظام</p>
+                </div>
+
+                <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-right text-xs">
+                            <thead class="bg-slate-50 text-slate-600 border-b border-slate-200">
+                                <tr>
+                                    <th class="py-3 px-4 font-extrabold">الاسم</th>
+                                    <th class="py-3 px-4 font-extrabold">الدور الوظيفي</th>
+                                    <th class="py-3 px-4 font-extrabold">اسم المستخدم</th>
+                                    <th class="py-3 px-4 font-extrabold">الحالة</th>
+                                </tr>
+                            </thead>
+                            <tbody id="teamTableBody" class="divide-y divide-slate-100"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <script>
+        const STORAGE_KEY = 'elkawther_portpath_state_v1';
+        const REMEMBERED_LOGIN_KEY = 'elkawther_remembered_login_v1';
+        const SYNC_CHANNEL_NAME = 'elkawther_portpath_live_sync_v1';
+        const SALES_REPS = ['إياد', 'أحمد القصاص', 'وائل', 'كريم'];
+        const ACCOUNTS_PAYROLL_ALLOWED_USERS = ['محمد ابراهيم', 'أحمد محمد', 'يوسف محمد'];
+        const MAX_DOC_FILE_SIZE_BYTES = 2 * 1024 * 1024; // 2MB recommended for localStorage
+
+        const STAFF_CREDENTIALS = [
+            { name: 'محمد ابراهيم', role: 'Owner (صاحب الشركة)', username: 'owner.elkawther', password: 'KwOwner#901', status: 'نشط' },
+            { name: 'يوسف محمد', role: 'CEO (المدير التنفيذي)', username: 'ceo.freight', password: 'KwCeo#418', status: 'نشط' },
+            { name: 'أحمد محمد', role: 'مطور السيستم', username: 'ahmed.sysadmin', password: 'KwDev@2026', status: 'نشط' },
+            { name: 'أحمد حمدي', role: 'محاسب', username: 'acc.ledger', password: 'KwAcc#772', status: 'نشط' },
+            { name: 'إياد', role: 'سيلز', username: 'eyad.bookings', password: 'KwEyad$319', status: 'نشط' },
+            { name: 'أحمد القصاص', role: 'سيلز', username: 'elqassas.cargo', password: 'KwQassas$624', status: 'نشط' },
+            { name: 'وائل', role: 'سيلز', username: 'wael.shipping', password: 'KwWael$853', status: 'نشط' },
+            { name: 'كريم', role: 'سيلز', username: 'karim.maritime', password: 'KwKarim$547', status: 'نشط' },
+            { name: 'باسل', role: 'موظف لوجيستك', username: 'basel.portops', password: 'KwBasel&296', status: 'نشط' }
+        ];
+
+        const STAGES = [
+            { id: 'requests', label: '1. طلبات شغل', subtitle: 'الشحنات المطلوبة قيد الحجز أو التسعير' },
+            { id: 'booked', label: '2. شحنات محجوزة', subtitle: 'الشحنات المؤكدة على الخط الملاحي قبل الإبحار' },
+            { id: 'sailed', label: '3. شحنات مشيت من الميناء', subtitle: 'الشحنات التي غادرت الميناء فعلياً' }
+        ];
+
+        const liveChannel = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel(SYNC_CHANNEL_NAME) : null;
+        if (liveChannel) {
+            liveChannel.onmessage = (event) => {
+                if (event?.data?.type === 'STATE_UPDATED') {
+                    STATE = loadState();
+                    renderAll();
+                }
+            };
+        }
+
+        window.addEventListener('storage', (event) => {
+            if (event.key === STORAGE_KEY) {
+                STATE = loadState();
+                renderAll();
+            }
+        });
+
+        function todayIso() {
+            return new Date().toISOString().slice(0, 10);
+        }
+
+        function createDefaultState() {
+            return {
+                isAuthenticated: false,
+                currentUser: 'محمد ابراهيم',
+                vaultUsd: 0,
+                vaultEgp: 0,
+                settledCommissions: {},
+                staffSalaries: {
+                    'محمد ابراهيم': { amount: 0, currency: 'EGP' },
+                    'يوسف محمد': { amount: 0, currency: 'EGP' },
+                    'أحمد محمد': { amount: 0, currency: 'EGP' },
+                    'أحمد حمدي': { amount: 0, currency: 'EGP' },
+                    'إياد': { amount: 0, currency: 'EGP' },
+                    'أحمد القصاص': { amount: 0, currency: 'EGP' },
+                    'وائل': { amount: 0, currency: 'EGP' },
+                    'كريم': { amount: 0, currency: 'EGP' },
+                    'باسل': { amount: 0, currency: 'EGP' }
+                },
+                customers: [
+                    { id: 'c1', name: 'ACMA', salesRep: 'أحمد القصاص', country: 'الهند' },
+                    { id: 'c2', name: 'Herbocal', salesRep: 'إياد', country: 'المغرب' },
+                    { id: 'c3', name: 'Al-Safeer', salesRep: 'أحمد القصاص', country: 'الإمارات' },
+                    { id: 'c4', name: 'El Wady', salesRep: 'أحمد القصاص', country: 'السودان' },
+                    { id: 'c5', name: 'Delta Export', salesRep: 'أحمد القصاص', country: 'السعودية' },
+                    { id: 'c6', name: 'Pharos Agro', salesRep: 'إياد', country: 'كينيا' },
+                    { id: 'c7', name: 'Suez Marine Trade', salesRep: 'أحمد القصاص', country: 'الأردن' },
+                    { id: 'c8', name: 'Nile Horizon', salesRep: 'إياد', country: 'غانا' }
+                ],
+                bookings: [
+                    { id: 'b1', bookNo: '281880001', blNo: 'BL-88001', ucrNo: '6EG00192837465', shipper: 'ACMA', salesRep: 'أحمد القصاص', pol: 'PSDE', pod: 'MUNDRA', stage: 'sailed', containers: 2, line: 'Maersk', eta: 'NOV', costPerUnit: 1700, totalCostUsd: 3400, sellPerUnit: 2500, totalUsd: 5000, paid: true, documents: [], updatedBy: 'نظام الكوثر', updatedAt: '10:00:00 ص' },
+                    { id: 'b2', bookNo: '281880002', blNo: 'BL-88002', ucrNo: '6EG00746519283', shipper: 'Herbocal', salesRep: 'إياد', pol: 'PSDE', pod: 'CASABLANCA', stage: 'sailed', containers: 2, line: 'Maersk', eta: 'NOV', costPerUnit: 1500, totalCostUsd: 3000, sellPerUnit: 2750, totalUsd: 5500, paid: false, documents: [], updatedBy: 'نظام الكوثر', updatedAt: '10:00:00 ص' },
+                    { id: 'b3', bookNo: '281880003', blNo: 'BL-88003', ucrNo: '6EG00991122334', shipper: 'Al-Safeer', salesRep: 'أحمد القصاص', pol: 'PSDE', pod: 'JEBEL ALI', stage: 'sailed', containers: 1, line: 'MSC', eta: 'NOV', costPerUnit: 2100, totalCostUsd: 2100, sellPerUnit: 3150, totalUsd: 3150, paid: false, documents: [], updatedBy: 'نظام الكوثر', updatedAt: '10:00:00 ص' },
+                    { id: 'b4', bookNo: '281880004', blNo: 'BL-88004', ucrNo: '6EG00445566778', shipper: 'El Wady', salesRep: 'أحمد القصاص', pol: 'PSDE', pod: 'MOMBASA', stage: 'sailed', containers: 1, line: 'CMA CGM', eta: 'NOV', costPerUnit: 2400, totalCostUsd: 2400, sellPerUnit: 3300, totalUsd: 3300, paid: true, documents: [], updatedBy: 'نظام الكوثر', updatedAt: '10:00:00 ص' },
+                    { id: 'b5', bookNo: '281990101', blNo: 'BL-99101', ucrNo: '6EG00556677889', shipper: 'ACMA', salesRep: 'أحمد القصاص', pol: 'PSDE', pod: 'DUBAI', stage: 'booked', containers: 3, line: 'Maersk', eta: 'DEC', costPerUnit: 1800, totalCostUsd: 5400, sellPerUnit: 2450, totalUsd: 7350, paid: false, documents: [], updatedBy: 'نظام الكوثر', updatedAt: '10:00:00 ص' },
+                    { id: 'b6', bookNo: '281066288', blNo: '', ucrNo: '6EG00112233445', shipper: 'Herbocal', salesRep: 'إياد', pol: 'PSDE', pod: 'casablanca', stage: 'requests', containers: 10, line: 'Maersk', eta: 'NOV', costPerUnit: 0, totalCostUsd: 0, sellPerUnit: 0, totalUsd: 0, paid: false, documents: [], updatedBy: 'نظام الكوثر', updatedAt: '10:00:00 ص' }
+                ],
+                expenses: [],
+                vaultTransactions: []
+            };
+        }
+
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) return createDefaultState();
+                const parsed = JSON.parse(raw);
+                const def = createDefaultState();
+                return {
+                    ...def,
+                    ...parsed,
+                    settledCommissions: parsed.settledCommissions || {},
+                    staffSalaries: { ...def.staffSalaries, ...(parsed.staffSalaries || {}) },
+                    customers: Array.isArray(parsed.customers) ? parsed.customers : def.customers,
+                    bookings: Array.isArray(parsed.bookings) ? parsed.bookings : def.bookings,
+                    expenses: Array.isArray(parsed.expenses) ? parsed.expenses : [],
+                    vaultTransactions: Array.isArray(parsed.vaultTransactions) ? parsed.vaultTransactions : []
+                };
+            } catch (e) {
+                return createDefaultState();
+            }
+        }
+
+        function loadRememberedLogins() {
+            try {
+                const raw = localStorage.getItem(REMEMBERED_LOGIN_KEY);
+                return raw ? JSON.parse(raw) : {};
+            } catch (e) {
+                return {};
+            }
+        }
+
+        function saveRememberedLogins(map) {
+            try {
+                localStorage.setItem(REMEMBERED_LOGIN_KEY, JSON.stringify(map || {}));
+            } catch (e) {
+                console.error('Failed to save remembered logins:', e);
+            }
+        }
+
+        function syncLockedUsernameFromPicker(usernameOverride) {
+            const picker = document.getElementById('authAccountPicker');
+            const lockedInput = document.getElementById('authUsernameInput');
+            const passInput = document.getElementById('authPasswordInput');
+            const rememberInput = document.getElementById('authRememberMeInput');
+            const chosenUsername = usernameOverride || (picker ? picker.value : 'owner.elkawther');
+            if (picker && usernameOverride) {
+                picker.value = usernameOverride;
+            }
+            if (lockedInput) {
+                lockedInput.value = chosenUsername;
+                lockedInput.readOnly = true;
+            }
+            const rememberedMap = loadRememberedLogins();
+            if (passInput && rememberInput) {
+                if (rememberedMap && rememberedMap[chosenUsername]) {
+                    passInput.value = rememberedMap[chosenUsername];
+                    rememberInput.checked = true;
+                } else {
+                    passInput.value = '';
+                    rememberInput.checked = false;
+                }
+            }
+        }
+
+        let STATE = loadState();
+        let activeTabId = 'overview';
+        let activeShipmentStageFilter = 'all';
+        let editingBookingId = null;
+        let collectionFilter = 'unpaid';
+        let profitStatusFilter = 'all';
+        let activeDocsBookingId = null;
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(STATE));
+                if (liveChannel) {
+                    liveChannel.postMessage({ type: 'STATE_UPDATED', ts: Date.now() });
+                }
+                return true;
+            } catch (e) {
+                console.error('Failed to save state:', e);
+                if (e && (e.name === 'QuotaExceededError' || e.code === 22)) {
+                    showToast('مساحة التخزين ممتلئة! يرجى حذف بعض المستندات الكبيرة أو استخدام ملفات أصغر.');
+                }
+                return false;
+            }
+        }
+
+        function showToast(msg) {
+            const banner = document.getElementById('toastBanner');
+            const textEl = document.getElementById('toastMessage');
+            if (!banner || !textEl) return;
+            textEl.textContent = msg;
+            banner.classList.remove('hidden');
+            clearTimeout(window.__toastTimer);
+            window.__toastTimer = setTimeout(() => {
+                banner.classList.add('hidden');
+            }, 3500);
+        }
+
+        function escapeHtml(val) {
+            return String(val ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function formatFileSize(bytes) {
+            const num = Number(bytes) || 0;
+            if (num < 1024) return num + ' B';
+            if (num < 1024 * 1024) return (num / 1024).toFixed(1) + ' KB';
+            return (num / (1024 * 1024)).toFixed(2) + ' MB';
+        }
+
+        function readFileAsDataUrl(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = () => resolve(reader.result);
+                reader.onerror = () => reject(reader.error || new Error('Failed to read file'));
+                reader.readAsDataURL(file);
+            });
+        }
+
+        async function convertFilesToDocuments(fileList) {
+            const files = Array.from(fileList || []);
+            const docs = [];
+            const nowText = new Date().toLocaleString('ar-EG', {
+                year: 'numeric',
+                month: '2-digit',
+                day: '2-digit',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+
+            for (const file of files) {
+                if (file.size > MAX_DOC_FILE_SIZE_BYTES) {
+                    showToast(`الملف "${file.name}" كبير (${formatFileSize(file.size)}) وقد يتجاوز مساحة التخزين.`);
+                }
+                try {
+                    const dataUrl = await readFileAsDataUrl(file);
+                    docs.push({
+                        id: 'doc_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+                        name: file.name,
+                        type: file.type || 'application/octet-stream',
+                        size: file.size || 0,
+                        dataUrl,
+                        uploadedBy: STATE.currentUser,
+                        uploadedAt: nowText
+                    });
+                } catch (err) {
+                    console.error('Error reading file:', err);
+                    showToast(`تعذر قراءة الملف: ${file.name}`);
+                }
+            }
+            return docs;
+        }
+
+        function openDocumentsModal(bookingId) {
+            const booking = STATE.bookings.find(b => b.id === bookingId);
+            if (!booking) return;
+            activeDocsBookingId = bookingId;
+
+            const fileInput = document.getElementById('modalDocFileInput');
+            if (fileInput) fileInput.value = '';
+
+            const titleEl = document.getElementById('docsModalTitle');
+            const subEl = document.getElementById('docsModalSubtitle');
+            if (titleEl) titleEl.textContent = `مستندات الشحنة #${booking.bookNo || '—'}`;
+            if (subEl) subEl.textContent = `العميل: ${booking.shipper || '—'} • البوليصة (B/L): ${booking.blNo || '—'} • UCR: ${booking.ucrNo || '—'}`;
+
+            renderDocumentsModalList();
+            const modal = document.getElementById('documentsModal');
+            if (modal) modal.classList.remove('hidden');
+        }
+
+        function closeDocumentsModal() {
+            const modal = document.getElementById('documentsModal');
+            if (modal) modal.classList.add('hidden');
+            activeDocsBookingId = null;
+        }
+
+        function renderDocumentsModalList() {
+            const listEl = document.getElementById('docsModalList');
+            const badgeEl = document.getElementById('docsModalCountBadge');
+            if (!listEl) return;
+
+            const booking = STATE.bookings.find(b => b.id === activeDocsBookingId);
+            const docs = booking && Array.isArray(booking.documents) ? booking.documents : [];
+            if (badgeEl) badgeEl.textContent = `${docs.length} ملف`;
+
+            if (docs.length === 0) {
+                listEl.innerHTML = `
+                    <div class="border border-dashed border-slate-200 rounded-2xl p-6 text-center text-xs font-bold text-slate-400">
+                        لا توجد مستندات مرفقة بهذه الشحنة بعد. اضغط على "اختيار ملفات" لإضافة مستند.
+                    </div>
+                `;
+                return;
+            }
+
+            listEl.innerHTML = docs.map(doc => {
+                const safeName = escapeHtml(doc.name);
+                const ext = (String(doc.name || '').split('.').pop() || '').toUpperCase().slice(0, 6);
+                return `
+                    <div class="flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 hover:border-marine-300 transition">
+                        <div class="flex items-center gap-3 min-w-0 flex-1">
+                            <div class="w-10 h-10 rounded-xl bg-navy-950 text-amber-300 flex items-center justify-center text-[10px] font-mono font-black shrink-0">
+                                ${escapeHtml(ext || 'DOC')}
+                            </div>
+                            <div class="min-w-0">
+                                <div class="text-xs font-black text-navy-950 truncate" title="${safeName}">${safeName}</div>
+                                <div class="text-[11px] text-slate-500 font-semibold mt-0.5">
+                                    ${escapeHtml(formatFileSize(doc.size))} • رُفع بواسطة: ${escapeHtml(doc.uploadedBy || '—')} • ${escapeHtml(doc.uploadedAt || '')}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <button type="button" onclick="openShipmentDocument('${escapeHtml(booking.id)}', '${escapeHtml(doc.id)}')" class="px-3 py-1.5 rounded-xl bg-marine-700 hover:bg-marine-600 text-white text-[11px] font-extrabold transition">
+                                عرض / فتح
+                            </button>
+                            <a href="${doc.dataUrl}" download="${safeName}" class="px-3 py-1.5 rounded-xl bg-navy-950 hover:bg-navy-800 text-white text-[11px] font-extrabold transition">
+                                تحميل
+                            </a>
+                            <button type="button" onclick="deleteShipmentDocument('${escapeHtml(booking.id)}', '${escapeHtml(doc.id)}')" class="px-2.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-[11px] font-extrabold transition">
+                                حذف
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        async function handleModalDocUpload(event) {
+            const input = event.target;
+            if (!activeDocsBookingId || !input || !input.files || input.files.length === 0) return;
+            const idx = STATE.bookings.findIndex(b => b.id === activeDocsBookingId);
+            if (idx === -1) return;
+
+            const newDocs = await convertFilesToDocuments(input.files);
+            input.value = '';
+            if (newDocs.length === 0) return;
+
+            const currentDocs = Array.isArray(STATE.bookings[idx].documents) ? STATE.bookings[idx].documents : [];
+            STATE.bookings[idx].documents = [...newDocs, ...currentDocs];
+            STATE.bookings[idx].updatedBy = STATE.currentUser;
+            STATE.bookings[idx].updatedAt = new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+
+            const saved = saveState();
+            if (!saved) {
+                // Rollback if storage quota exceeded
+                STATE.bookings[idx].documents = currentDocs;
+                return;
+            }
+            renderDocumentsModalList();
+            renderShipmentsTab();
+            showToast(`تم إضافة ${newDocs.length} مستند إلى الشحنة`);
+        }
+
+        function deleteShipmentDocument(bookingId, docId) {
+            const idx = STATE.bookings.findIndex(b => b.id === bookingId);
+            if (idx === -1) return;
+            const currentDocs = Array.isArray(STATE.bookings[idx].documents) ? STATE.bookings[idx].documents : [];
+            STATE.bookings[idx].documents = currentDocs.filter(d => d.id !== docId);
+            saveState();
+            renderDocumentsModalList();
+            renderShipmentsTab();
+            showToast('تم حذف المستند');
+        }
+
+        function openShipmentDocument(bookingId, docId) {
+            const booking = STATE.bookings.find(b => b.id === bookingId);
+            if (!booking || !Array.isArray(booking.documents)) return;
+            const doc = booking.documents.find(d => d.id === docId);
+            if (!doc) return;
+
+            const titleEl = document.getElementById('docPreviewTitle');
+            const dlEl = document.getElementById('docPreviewDownloadLink');
+            const bodyEl = document.getElementById('docPreviewBody');
+            const modal = document.getElementById('docPreviewModal');
+            if (!bodyEl || !modal) return;
+
+            if (titleEl) titleEl.textContent = doc.name || 'مستند';
+            if (dlEl) {
+                dlEl.href = doc.dataUrl;
+                dlEl.setAttribute('download', doc.name || 'document');
+            }
+
+            const mime = String(doc.type || '').toLowerCase();
+            const lowerName = String(doc.name || '').toLowerCase();
+
+            if (mime.startsWith('image/') || /\.(png|jpe?g|gif|webp|bmp|svg)$/.test(lowerName)) {
+                bodyEl.innerHTML = `<img src="${doc.dataUrl}" alt="${escapeHtml(doc.name)}" class="max-w-full max-h-full rounded-xl shadow object-contain" />`;
+            } else if (mime === 'application/pdf' || lowerName.endsWith('.pdf')) {
+                bodyEl.innerHTML = `<iframe src="${doc.dataUrl}" title="${escapeHtml(doc.name)}" class="w-full h-full rounded-xl bg-white border border-slate-200"></iframe>`;
+            } else if (mime.startsWith('text/') || /\.(txt|csv|json|xml|md|log)$/.test(lowerName)) {
+                try {
+                    const base64Part = (doc.dataUrl || '').split(',')[1] || '';
+                    const decodedText = decodeURIComponent(escape(atob(base64Part)));
+                    bodyEl.innerHTML = `<pre class="w-full h-full bg-white rounded-xl border border-slate-200 p-4 text-xs font-mono text-slate-800 overflow-auto whitespace-pre-wrap text-left" dir="ltr">${escapeHtml(decodedText)}</pre>`;
+                } catch (e) {
+                    bodyEl.innerHTML = `<div class="text-center space-y-3 bg-white p-6 rounded-2xl border border-slate-200">
+                        <div class="text-sm font-black text-navy-950">لا يمكن معاينة هذا الملف مباشرة</div>
+                        <a href="${doc.dataUrl}" download="${escapeHtml(doc.name)}" class="inline-block px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-extrabold">تحميل الملف لفتحه</a>
+                    </div>`;
+                }
+            } else {
+                bodyEl.innerHTML = `<div class="text-center space-y-3 bg-white p-8 rounded-2xl border border-slate-200 max-w-md">
+                    <div class="text-sm font-black text-navy-950">${escapeHtml(doc.name)}</div>
+                    <p class="text-xs text-slate-600 font-semibold">هذا النوع من الملفات (${escapeHtml(doc.type || 'مستند')}) لا يدعم المعاينة المباشرة داخل المتصفح. يمكنك تحميله لفتحه على جهازك.</p>
+                    <a href="${doc.dataUrl}" download="${escapeHtml(doc.name)}" class="inline-block px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-sm">تحميل الملف الآن</a>
+                </div>`;
+            }
+
+            modal.classList.remove('hidden');
+        }
+
+        function closeDocPreviewModal() {
+            const modal = document.getElementById('docPreviewModal');
+            const bodyEl = document.getElementById('docPreviewBody');
+            if (bodyEl) bodyEl.innerHTML = '';
+            if (modal) modal.classList.add('hidden');
+        }
+
+        function formatUsd(amount) {
+            const num = Number(amount) || 0;
+            const sign = num < 0 ? '-' : '';
+            return sign + '$' + Math.abs(num).toLocaleString('en-US', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            });
+        }
+
+        function formatEgp(amount) {
+            const num = Number(amount) || 0;
+            const sign = num < 0 ? '-' : '';
+            return sign + Math.abs(num).toLocaleString('en-US', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            }) + ' ج.م';
+        }
+
+        function canViewAccountsAndPayroll() {
+            return ACCOUNTS_PAYROLL_ALLOWED_USERS.includes(STATE.currentUser);
+        }
+
+        function getStageLabel(stage) {
+            const found = STAGES.find(s => s.id === stage);
+            return found ? found.label : stage;
+        }
+
+        function syncLockedUsernameFromPicker(usernameOverride) {
+            const picker = document.getElementById('authAccountPicker');
+            const lockedInput = document.getElementById('authUsernameInput');
+            const chosenUsername = usernameOverride || (picker ? picker.value : 'owner.elkawther');
+            if (picker && usernameOverride) {
+                picker.value = usernameOverride;
+            }
+            if (lockedInput) {
+                lockedInput.value = chosenUsername;
+                lockedInput.readOnly = true;
+            }
+        }
+
+        function renderLoginGuideTable() {
+            const tbody = document.getElementById('loginCredentialsGuideBody');
+            if (!tbody) return;
+            tbody.innerHTML = STAFF_CREDENTIALS.map(acc => `
+                <tr onclick="syncLockedUsernameFromPicker('${escapeHtml(acc.username)}')" class="hover:bg-marine-50 cursor-pointer">
+                    <td class="py-2 px-3 font-extrabold text-navy-950">${escapeHtml(acc.name)}</td>
+                    <td class="py-2 px-3 font-bold text-slate-600">${escapeHtml(acc.role)}</td>
+                    <td class="py-2 px-3 font-mono font-bold text-marine-700">${escapeHtml(acc.username)}</td>
+                </tr>
+            `).join('');
+        }
+
+        function openLoginModal() {
+            renderLoginGuideTable();
+            const currentAcc = STAFF_CREDENTIALS.find(s => s.name === STATE.currentUser) || STAFF_CREDENTIALS[0];
+            syncLockedUsernameFromPicker(currentAcc.username);
+            const errEl = document.getElementById('authErrorBanner');
+            if (errEl) errEl.classList.add('hidden');
+            const modal = document.getElementById('loginGateModal');
+            if (modal) modal.classList.remove('hidden');
+        }
+
+        function closeLoginModal() {
+            const modal = document.getElementById('loginGateModal');
+            if (modal) modal.classList.add('hidden');
+        }
+
+        function handleAuthLogin(event) {
+            event.preventDefault();
+            const lockedUsername = (document.getElementById('authUsernameInput')?.value || '').trim();
+            const passwordVal = (document.getElementById('authPasswordInput')?.value || '').trim();
+            const rememberChecked = !!document.getElementById('authRememberMeInput')?.checked;
+            const errEl = document.getElementById('authErrorBanner');
+
+            const matched = STAFF_CREDENTIALS.find(
+                acc => acc.username === lockedUsername && acc.password === passwordVal
+            );
+
+            if (!matched) {
+                if (errEl) {
+                    errEl.textContent = 'كلمة المرور غير صحيحة لهذا الحساب.';
+                    errEl.classList.remove('hidden');
+                }
+                return;
+            }
+
+            const rememberedMap = loadRememberedLogins();
+            if (rememberChecked) {
+                rememberedMap[lockedUsername] = passwordVal;
+            } else {
+                delete rememberedMap[lockedUsername];
+            }
+            saveRememberedLogins(rememberedMap);
+
+            STATE.currentUser = matched.name;
+            STATE.isAuthenticated = true;
+            if (!canViewAccountsAndPayroll() && ['accounts', 'payroll', 'profit-status'].includes(activeTabId)) {
+                activeTabId = 'overview';
+            }
+            saveState();
+            closeLoginModal();
+            renderAll();
+            showToast('تم تسجيل الدخول: ' + matched.name);
+        }
+
+        function getBookingTotals(booking) {
+            const containers = Math.max(1, Number(booking.containers) || 1);
+            const hasExplicitUnitCost = typeof booking.costPerUnit === 'number' && !Number.isNaN(booking.costPerUnit);
+            const hasExplicitUnitSell = typeof booking.sellPerUnit === 'number' && !Number.isNaN(booking.sellPerUnit);
+
+            const totalCostUsd = hasExplicitUnitCost
+                ? +(booking.costPerUnit * containers).toFixed(2)
+                : +(Number(booking.totalCostUsd) || 0).toFixed(2);
+
+            const totalUsd = hasExplicitUnitSell
+                ? +(booking.sellPerUnit * containers).toFixed(2)
+                : +(Number(booking.totalUsd) || 0).toFixed(2);
+
+            const costPerUnit = hasExplicitUnitCost
+                ? +Number(booking.costPerUnit).toFixed(2)
+                : +(totalCostUsd / containers).toFixed(2);
+
+            const sellPerUnit = hasExplicitUnitSell
+                ? +Number(booking.sellPerUnit).toFixed(2)
+                : +(totalUsd / containers).toFixed(2);
+
+            return { containers, costPerUnit, sellPerUnit, totalCostUsd, totalUsd };
+        }
+
+        function getShipmentTaxAndShares(booking) {
+            const { totalCostUsd, totalUsd } = getBookingTotals(booking);
+            const grossProfit = +(totalUsd - totalCostUsd).toFixed(2);
+            const isSailed = booking.stage === 'sailed';
+
+            if (!isSailed || grossProfit <= 0) {
+                return {
+                    totalUsd,
+                    totalCostUsd,
+                    grossProfit,
+                    tax3: 0,
+                    afterTax: grossProfit,
+                    commission10: 0,
+                    share15: 0,
+                    netProfitAfterDeductions: grossProfit
+                };
+            }
+
+            const tax3 = +(grossProfit * 0.03).toFixed(2);
+            const afterTax = +(grossProfit - tax3).toFixed(2);
+            const commission10 = +(afterTax * 0.10).toFixed(2);
+            const share15 = +(afterTax * 0.15).toFixed(2);
+            const netProfitAfterDeductions = +(afterTax - commission10 - share15).toFixed(2);
+
+            return {
+                totalUsd,
+                totalCostUsd,
+                grossProfit,
+                tax3,
+                afterTax,
+                commission10,
+                share15,
+                netProfitAfterDeductions
+            };
+        }
+
+        function getBookingNetProfitValue(booking) {
+            const calc = getShipmentTaxAndShares(booking);
+            return booking.stage === 'sailed' ? calc.netProfitAfterDeductions : calc.grossProfit;
+        }
+
+        function toggleMobileSidebar(forceOpen) {
+            const sidebar = document.getElementById('sidebarNav');
+            const backdrop = document.getElementById('sidebarBackdrop');
+            if (!sidebar || !backdrop) return;
+            const isCurrentlyClosed = sidebar.classList.contains('translate-x-full');
+            const shouldOpen = typeof forceOpen === 'boolean' ? forceOpen : isCurrentlyClosed;
+            if (shouldOpen) {
+                sidebar.classList.remove('translate-x-full');
+                backdrop.classList.remove('hidden');
+            } else {
+                sidebar.classList.add('translate-x-full');
+                backdrop.classList.add('hidden');
+            }
+        }
+
+        function renderNavLinks() {
+            const navContainer = document.getElementById('navLinksContainer');
+            const activeUserLabel = document.getElementById('sidebarActiveUserLabel');
+            const activeRoleLabel = document.getElementById('sidebarActiveRoleLabel');
+            const headerBadge = document.getElementById('headerActiveUserBadge');
+            if (!navContainer) return;
+
+            const member = STAFF_CREDENTIALS.find(m => m.name === STATE.currentUser);
+            if (activeUserLabel) activeUserLabel.textContent = STATE.currentUser;
+            if (activeRoleLabel) activeRoleLabel.textContent = member ? member.role : 'عضو فريق';
+            if (headerBadge) headerBadge.textContent = STATE.isAuthenticated ? STATE.currentUser : 'غير مسجل';
+
+            const navItems = [
+                { id: 'overview', label: 'نظرة عامة', restricted: false },
+                { id: 'shipments', label: 'الشحنات (3 مراحل)', restricted: false },
+                { id: 'collection', label: 'التحصيل والسداد', restricted: false },
+                { id: 'accounts', label: 'الحسابات والضرائب', restricted: true },
+                { id: 'payroll', label: 'المرتبات والعمولات', restricted: true },
+                { id: 'profit-status', label: 'صافي الربح (سددت / لسه)', restricted: true },
+                { id: 'invoice', label: 'إنشاء فاتورة PDF', restricted: false },
+                { id: 'customers', label: 'العملاء والسيلز', restricted: false },
+                { id: 'expenses', label: 'المصاريف', restricted: false },
+                { id: 'vault', label: 'الخزنة', restricted: false },
+                { id: 'team', label: 'فريق العمل', restricted: false }
+            ];
+
+            navContainer.innerHTML = navItems
+                .filter(item => !item.restricted || canViewAccountsAndPayroll())
+                .map(item => {
+                    const isActive = activeTabId === item.id;
+                    return `
+                        <button type="button" onclick="switchTab('${item.id}')" class="w-full text-right px-3.5 py-2.5 rounded-xl text-xs font-extrabold transition flex items-center justify-between ${
+                            isActive
+                                ? 'bg-gradient-to-l from-navy-950 to-marine-700 text-white shadow-sm'
+                                : 'text-slate-700 hover:bg-slate-100'
+                        }">
+                            <span>${escapeHtml(item.label)}</span>
+                        </button>
+                    `;
+                }).join('');
+        }
+
+        function switchTab(tabId) {
+            if (['accounts', 'payroll', 'profit-status'].includes(tabId) && !canViewAccountsAndPayroll()) {
+                tabId = 'overview';
+            }
+            activeTabId = tabId;
+
+            document.querySelectorAll('.tab-section').forEach(sec => {
+                sec.classList.add('hidden');
+            });
+            const target = document.getElementById('tab-' + tabId);
+            if (target) {
+                target.classList.remove('hidden');
+            }
+
+            renderNavLinks();
+            toggleMobileSidebar(false);
+        }
+
+        function updateHeaderVaultSummary() {
+            const usdEl = document.getElementById('headerVaultUsd');
+            const egpEl = document.getElementById('headerVaultEgp');
+            if (usdEl) usdEl.textContent = formatUsd(STATE.vaultUsd);
+            if (egpEl) egpEl.textContent = formatEgp(STATE.vaultEgp);
+        }
+
+        function renderOverviewTab() {
+            const container = document.getElementById('tab-overview');
+            if (!container) return;
+
+            const requestsCount = STATE.bookings.filter(b => b.stage === 'requests').length;
+            const bookedCount = STATE.bookings.filter(b => b.stage === 'booked').length;
+            const sailedCount = STATE.bookings.filter(b => b.stage === 'sailed').length;
+
+            let totalRevenueUsd = 0;
+            let totalCostUsd = 0;
+            let totalUnpaidUsd = 0;
+            let totalCollectedUsd = 0;
+
+            STATE.bookings.forEach(b => {
+                const t = getBookingTotals(b);
+                totalRevenueUsd = +(totalRevenueUsd + t.totalUsd).toFixed(2);
+                totalCostUsd = +(totalCostUsd + t.totalCostUsd).toFixed(2);
+                if (b.paid) {
+                    totalCollectedUsd = +(totalCollectedUsd + t.totalUsd).toFixed(2);
+                } else {
+                    totalUnpaidUsd = +(totalUnpaidUsd + t.totalUsd).toFixed(2);
+                }
+            });
+
+            const canSeeSecret = canViewAccountsAndPayroll();
+            let sailedNetProfit = 0;
+            STATE.bookings.filter(b => b.stage === 'sailed').forEach(b => {
+                sailedNetProfit = +(sailedNetProfit + getShipmentTaxAndShares(b).netProfitAfterDeductions).toFixed(2);
+            });
+
+            container.innerHTML = `
+                <div class="glass-card rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4">
+                    <div>
+                        <button type="button" onclick="switchTab('overview')" class="text-lg sm:text-xl font-black text-navy-950 hover:text-marine-700 transition text-right">
+                            نظرة عامة على العمليات والحسابات
+                        </button>
+                        <p class="text-xs text-slate-500 mt-0.5">مرحباً ${escapeHtml(STATE.currentUser)} — متابعة فورية للشحنات والتحصيل والخزنة</p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button type="button" onclick="switchTab('invoice')" class="px-3.5 py-2 rounded-xl bg-marine-700 hover:bg-marine-600 text-white text-xs font-extrabold transition">
+                            إنشاء فاتورة PDF
+                        </button>
+                        <button type="button" onclick="switchTab('shipments')" class="px-4 py-2 rounded-xl bg-navy-950 hover:bg-navy-800 text-white text-xs font-extrabold transition">
+                            الشحنات ←
+                        </button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <button type="button" onclick="switchTab('shipments')" class="text-right bg-white hover:border-marine-400 rounded-2xl border border-slate-200/90 p-5 shadow-sm transition">
+                        <div class="text-xs font-bold text-slate-500">طلبات شغل / محجوزة / مشيت</div>
+                        <div class="text-lg font-black text-navy-950 mt-1">${requestsCount} / ${bookedCount} / ${sailedCount}</div>
+                    </button>
+                    <button type="button" onclick="switchTab('collection')" class="text-right bg-white hover:border-emerald-400 rounded-2xl border border-slate-200/90 p-5 shadow-sm transition">
+                        <div class="text-xs font-bold text-slate-500">إجمالي العائد Total Revenue</div>
+                        <div class="text-xl font-black font-mono text-emerald-700 mt-1">${formatUsd(totalRevenueUsd)}</div>
+                    </button>
+                    <button type="button" onclick="setCollectionFilter('unpaid'); switchTab('collection')" class="text-right bg-white hover:border-amber-400 rounded-2xl border border-slate-200/90 p-5 shadow-sm transition">
+                        <div class="text-xs font-bold text-slate-500">اللي لسه مادفعوش</div>
+                        <div class="text-xl font-black font-mono text-amber-700 mt-1">${formatUsd(totalUnpaidUsd)}</div>
+                    </button>
+                    <button type="button" onclick="switchTab('vault')" class="text-right bg-white hover:border-navy-400 rounded-2xl border border-slate-200/90 p-5 shadow-sm transition">
+                        <div class="text-xs font-bold text-slate-500">إجمالي المحصل / الخزنة ($)</div>
+                        <div class="text-xl font-black font-mono text-navy-950 mt-1">${formatUsd(totalCollectedUsd)} <span class="text-xs text-slate-400">(${formatUsd(STATE.vaultUsd)})</span></div>
+                    </button>
+                </div>
+
+                ${canSeeSecret ? `
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div class="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-sm">
+                        <div class="text-xs font-bold text-slate-500">إجمالي التكاليف ($)</div>
+                        <div class="text-xl font-black font-mono text-rose-700 mt-1">${formatUsd(totalCostUsd)}</div>
+                    </div>
+                    <button type="button" onclick="switchTab('accounts')" class="text-right bg-white hover:border-emerald-400 rounded-2xl border border-slate-200/90 p-5 shadow-sm transition">
+                        <div class="text-xs font-bold text-slate-500">صافي ربح الشحنات الخارجة (بعد 3% ضرائب و10% و15%)</div>
+                        <div class="text-xl font-black font-mono text-emerald-700 mt-1">${formatUsd(sailedNetProfit)}</div>
+                    </button>
+                    <div class="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-sm flex items-center justify-between">
+                        <div>
+                            <div class="text-xs font-bold text-slate-500">المرتبات والعمولات</div>
+                            <div class="text-xs font-extrabold text-marine-700 mt-1">خصم مباشر من الخزنة</div>
+                        </div>
+                        <button type="button" onclick="switchTab('payroll')" class="px-3.5 py-2 rounded-xl bg-marine-700 text-white text-xs font-extrabold">فتح</button>
+                    </div>
+                </div>
+                ` : ''}
+            `;
+        }
+
+        function setShipmentStageFilter(stageId) {
+            activeShipmentStageFilter = stageId;
+            editingBookingId = null;
+            renderShipmentsTab();
+        }
+
+        function toggleAddShipmentForm(prefillStage) {
+            const panel = document.getElementById('shipmentFormPanel');
+            const titleEl = document.getElementById('shipmentFormTitle');
+            const form = document.getElementById('shipmentForm');
+            if (!panel || !form) return;
+
+            panel.classList.remove('hidden');
+            document.getElementById('shipFormId').value = '';
+            if (titleEl) titleEl.textContent = 'إضافة شحنة جديدة';
+            form.reset();
+            document.getElementById('shipPol').value = 'PSDE';
+            document.getElementById('shipContainers').value = '1';
+            document.getElementById('shipLine').value = 'Maersk';
+            document.getElementById('shipEta').value = 'DEC / NOV';
+            document.getElementById('shipCostPerUnit').value = '0';
+            document.getElementById('shipSellPerUnit').value = '0';
+            if (prefillStage && ['requests', 'booked', 'sailed'].includes(prefillStage)) {
+                document.getElementById('shipStage').value = prefillStage;
+            }
+            updateFormTotalsPreview();
+            panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        function closeShipmentForm() {
+            const panel = document.getElementById('shipmentFormPanel');
+            if (panel) panel.classList.add('hidden');
+        }
+
+        function autoFillSalesByCustomer(customerName) {
+            const clean = (customerName || '').trim().toLowerCase();
+            if (!clean) return;
+            const matched = STATE.customers.find(c => c.name.trim().toLowerCase() === clean);
+            if (matched && SALES_REPS.includes(matched.salesRep)) {
+                const salesSelect = document.getElementById('shipSalesRep');
+                if (salesSelect) salesSelect.value = matched.salesRep;
+            }
+        }
+
+        function updateFormTotalsPreview() {
+            const containers = Math.max(1, parseFloat(document.getElementById('shipContainers')?.value) || 1);
+            const costPerUnit = Math.max(0, parseFloat(document.getElementById('shipCostPerUnit')?.value) || 0);
+            const sellPerUnit = Math.max(0, parseFloat(document.getElementById('shipSellPerUnit')?.value) || 0);
+
+            const totalCost = +(containers * costPerUnit).toFixed(2);
+            const totalRevenue = +(containers * sellPerUnit).toFixed(2);
+            const grossProfit = +(totalRevenue - totalCost).toFixed(2);
+
+            const costEl = document.getElementById('previewTotalCost');
+            const revEl = document.getElementById('previewTotalRevenue');
+            const profEl = document.getElementById('previewGrossProfit');
+
+            if (costEl) costEl.textContent = formatUsd(totalCost);
+            if (revEl) revEl.textContent = formatUsd(totalRevenue);
+            if (profEl) profEl.textContent = formatUsd(grossProfit);
+        }
+
+        async function handleSaveShipmentForm(event) {
+            event.preventDefault();
+            const bookNo = (document.getElementById('shipBookNo')?.value || '').trim();
+            const blNo = (document.getElementById('shipBlNo')?.value || '').trim();
+            const ucrNo = (document.getElementById('shipUcrNo')?.value || '').trim();
+            const shipper = (document.getElementById('shipperName')?.value || '').trim();
+            const salesRep = document.getElementById('shipSalesRep')?.value || 'أحمد القصاص';
+            const pol = (document.getElementById('shipPol')?.value || 'PSDE').trim();
+            const pod = (document.getElementById('shipPod')?.value || '').trim();
+            const stage = document.getElementById('shipStage')?.value || 'requests';
+            const containers = Math.max(1, parseInt(document.getElementById('shipContainers')?.value, 10) || 1);
+            const line = (document.getElementById('shipLine')?.value || 'Maersk').trim();
+            const eta = (document.getElementById('shipEta')?.value || '').trim();
+            const costPerUnit = Math.max(0, parseFloat(document.getElementById('shipCostPerUnit')?.value) || 0);
+            const sellPerUnit = Math.max(0, parseFloat(document.getElementById('shipSellPerUnit')?.value) || 0);
+            const docFilesInput = document.getElementById('shipDocumentsInput');
+
+            if (!bookNo || !shipper || !pod) return;
+
+            const attachedDocs = (docFilesInput && docFilesInput.files && docFilesInput.files.length > 0)
+                ? await convertFilesToDocuments(docFilesInput.files)
+                : [];
+
+            const totalCostUsd = +(containers * costPerUnit).toFixed(2);
+            const totalUsd = +(containers * sellPerUnit).toFixed(2);
+            const nowTime = new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+
+            STATE.bookings.unshift({
+                id: 'b_' + Date.now(),
+                bookNo,
+                blNo,
+                ucrNo,
+                shipper,
+                salesRep,
+                pol,
+                pod,
+                stage,
+                containers,
+                line,
+                eta,
+                costPerUnit: +costPerUnit.toFixed(2),
+                totalCostUsd,
+                sellPerUnit: +sellPerUnit.toFixed(2),
+                totalUsd,
+                paid: false,
+                documents: attachedDocs,
+                updatedBy: STATE.currentUser,
+                updatedAt: nowTime
+            });
+
+            saveState();
+            closeShipmentForm();
+            renderAll();
+            showToast(attachedDocs.length > 0 ? `تم إضافة الشحنة مع ${attachedDocs.length} مستند` : 'تم إضافة الشحنة بنجاح');
+        }
+
+        function startInlineEditBooking(bookingId) {
+            editingBookingId = bookingId;
+            renderShipmentsTab();
+        }
+
+        function cancelInlineEditBooking() {
+            editingBookingId = null;
+            renderShipmentsTab();
+        }
+
+        function saveInlineEditBooking(bookingId) {
+            const idx = STATE.bookings.findIndex(b => b.id === bookingId);
+            if (idx === -1) return;
+
+            const containers = Math.max(1, parseInt(document.getElementById('inlineContainers_' + bookingId)?.value, 10) || 1);
+            const costPerUnit = Math.max(0, parseFloat(document.getElementById('inlineCostUnit_' + bookingId)?.value) || 0);
+            const sellPerUnit = Math.max(0, parseFloat(document.getElementById('inlineSellUnit_' + bookingId)?.value) || 0);
+            const stage = document.getElementById('inlineStage_' + bookingId)?.value || STATE.bookings[idx].stage;
+            const blNo = (document.getElementById('inlineBl_' + bookingId)?.value ?? STATE.bookings[idx].blNo ?? '').trim();
+            const ucrNo = (document.getElementById('inlineUcr_' + bookingId)?.value ?? STATE.bookings[idx].ucrNo ?? '').trim();
+
+            const totalCostUsd = +(containers * costPerUnit).toFixed(2);
+            const totalUsd = +(containers * sellPerUnit).toFixed(2);
+            const nowTime = new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+
+            STATE.bookings[idx] = {
+                ...STATE.bookings[idx],
+                containers,
+                costPerUnit: +costPerUnit.toFixed(2),
+                totalCostUsd,
+                sellPerUnit: +sellPerUnit.toFixed(2),
+                totalUsd,
+                stage,
+                blNo,
+                ucrNo,
+                documents: Array.isArray(STATE.bookings[idx].documents) ? STATE.bookings[idx].documents : [],
+                updatedBy: STATE.currentUser,
+                updatedAt: nowTime
+            };
+
+            editingBookingId = null;
+            saveState();
+            renderAll();
+            showToast('تم تعديل وحفظ الشحنة');
+        }
+
+        function changeBookingStageQuick(bookingId, newStage) {
+            const idx = STATE.bookings.findIndex(b => b.id === bookingId);
+            if (idx === -1 || !['requests', 'booked', 'sailed'].includes(newStage)) return;
+            STATE.bookings[idx].stage = newStage;
+            STATE.bookings[idx].updatedBy = STATE.currentUser;
+            STATE.bookings[idx].updatedAt = new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            saveState();
+            renderAll();
+            showToast('تم نقل الشحنة إلى: ' + getStageLabel(newStage));
+        }
+
+        function deleteBooking(bookingId) {
+            const idx = STATE.bookings.findIndex(b => b.id === bookingId);
+            if (idx === -1) return;
+            const removed = STATE.bookings[idx];
+            STATE.bookings.splice(idx, 1);
+            if (editingBookingId === bookingId) editingBookingId = null;
+            saveState();
+            renderAll();
+            showToast('تم حذف الشحنة ' + (removed.bookNo || ''));
+        }
+
+        function renderShipmentsTab() {
+            const filterBtnsContainer = document.getElementById('stageFilterButtons');
+            const stagesContainer = document.getElementById('shipmentsStagesContainer');
+            const searchQuery = (document.getElementById('shipmentSearchInput')?.value || '').trim().toLowerCase();
+            if (!filterBtnsContainer || !stagesContainer) return;
+
+            const filteredBookings = STATE.bookings.filter(b => {
+                if (!searchQuery) return true;
+                return (
+                    String(b.bookNo || '').toLowerCase().includes(searchQuery) ||
+                    String(b.blNo || '').toLowerCase().includes(searchQuery) ||
+                    String(b.ucrNo || '').toLowerCase().includes(searchQuery) ||
+                    String(b.shipper || '').toLowerCase().includes(searchQuery) ||
+                    String(b.pod || '').toLowerCase().includes(searchQuery) ||
+                    String(b.salesRep || '').toLowerCase().includes(searchQuery)
+                );
+            });
+
+            const filterOptions = [
+                { id: 'all', label: 'كل المراحل', count: filteredBookings.length },
+                ...STAGES.map(st => ({
+                    id: st.id,
+                    label: st.label,
+                    count: filteredBookings.filter(b => b.stage === st.id).length
+                }))
+            ];
+
+            filterBtnsContainer.innerHTML = filterOptions.map(opt => {
+                const active = activeShipmentStageFilter === opt.id;
+                return `
+                    <button type="button" onclick="setShipmentStageFilter('${opt.id}')" class="px-3.5 py-2.5 rounded-xl text-xs font-extrabold transition flex items-center justify-between gap-2 ${
+                        active
+                            ? 'bg-navy-950 text-white shadow-sm'
+                            : 'bg-slate-100 hover:bg-slate-200 text-slate-700'
+                    }">
+                        <span>${escapeHtml(opt.label)}</span>
+                        <span class="px-2 py-0.5 rounded-full text-[11px] font-mono ${
+                            active ? 'bg-amber-400 text-navy-950' : 'bg-white text-slate-700'
+                        }">${opt.count}</span>
+                    </button>
+                `;
+            }).join('');
+
+            const stagesToRender = activeShipmentStageFilter === 'all'
+                ? STAGES
+                : STAGES.filter(s => s.id === activeShipmentStageFilter);
+
+            stagesContainer.innerHTML = stagesToRender.map(stageObj => {
+                const list = filteredBookings.filter(b => b.stage === stageObj.id);
+                const nextStageId = stageObj.id === 'requests' ? 'booked' : stageObj.id === 'booked' ? 'sailed' : null;
+                const nextStageLabel = nextStageId ? 'تحويل إلى ' + getStageLabel(nextStageId) + ' ←' : null;
+
+                const rowsHtml = list.map(b => {
+                    const totals = getBookingTotals(b);
+                    const isEditing = editingBookingId === b.id;
+                    const docCount = Array.isArray(b.documents) ? b.documents.length : 0;
+
+                    if (isEditing) {
+                        return `
+                            <tr class="bg-amber-50/60">
+                                <td class="py-3 px-3 font-mono font-extrabold text-navy-950">${escapeHtml(b.bookNo)}</td>
+                                <td class="py-3 px-3 font-bold text-slate-800">${escapeHtml(b.shipper)}</td>
+                                <td class="py-3 px-3 font-bold text-marine-700">${escapeHtml(b.salesRep)}</td>
+                                <td class="py-3 px-3">
+                                    <input type="text" id="inlineBl_${b.id}" value="${escapeHtml(b.blNo || '')}" placeholder="B/L" class="w-24 px-2 py-1 rounded-lg border border-slate-300 bg-white text-xs font-mono block mb-1" />
+                                    <input type="text" id="inlineUcr_${b.id}" value="${escapeHtml(b.ucrNo || '')}" placeholder="UCR" class="w-28 px-2 py-1 rounded-lg border border-slate-300 bg-white text-xs font-mono block" />
+                                </td>
+                                <td class="py-3 px-3 font-mono text-xs">${escapeHtml(b.pol)} ← ${escapeHtml(b.pod)}</td>
+                                <td class="py-3 px-3 text-xs">${escapeHtml(b.line)} • ${escapeHtml(b.eta)}</td>
+                                <td class="py-3 px-3">
+                                    <input type="number" id="inlineContainers_${b.id}" min="1" step="1" value="${totals.containers}" class="w-16 px-2 py-1 rounded-lg border border-slate-300 bg-white text-xs font-mono font-bold" />
+                                </td>
+                                <td class="py-3 px-3">
+                                    <input type="number" id="inlineCostUnit_${b.id}" min="0" step="0.01" value="${totals.costPerUnit}" class="w-20 px-2 py-1 rounded-lg border border-slate-300 bg-white text-xs font-mono font-bold" />
+                                </td>
+                                <td class="py-3 px-3">
+                                    <input type="number" id="inlineSellUnit_${b.id}" min="0" step="0.01" value="${totals.sellPerUnit}" class="w-20 px-2 py-1 rounded-lg border border-slate-300 bg-white text-xs font-mono font-bold" />
+                                </td>
+                                <td class="py-3 px-3 font-mono font-bold text-rose-700">${formatUsd(totals.totalCostUsd)}</td>
+                                <td class="py-3 px-3 font-mono font-extrabold text-emerald-700">${formatUsd(totals.totalUsd)}</td>
+                                <td class="py-3 px-3 whitespace-nowrap">
+                                    <button type="button" onclick="openDocumentsModal('${b.id}')" class="px-2.5 py-1 rounded-lg bg-marine-50 hover:bg-marine-100 text-marine-700 border border-marine-200 text-[11px] font-extrabold inline-flex items-center gap-1">
+                                        <span>📎 Add Document</span>
+                                        <span class="px-1.5 py-0.5 rounded-full bg-navy-950 text-white text-[10px] font-mono">${docCount}</span>
+                                    </button>
+                                </td>
+                                <td class="py-3 px-3">
+                                    <select id="inlineStage_${b.id}" class="px-2 py-1 rounded-lg border border-slate-300 bg-white text-xs font-bold">
+                                        <option value="requests" ${b.stage === 'requests' ? 'selected' : ''}>طلبات شغل</option>
+                                        <option value="booked" ${b.stage === 'booked' ? 'selected' : ''}>شحنات محجوزة</option>
+                                        <option value="sailed" ${b.stage === 'sailed' ? 'selected' : ''}>شحنات مشيت من الميناء</option>
+                                    </select>
+                                </td>
+                                <td class="py-3 px-3 whitespace-nowrap space-x-1 space-x-reverse">
+                                    <button type="button" onclick="saveInlineEditBooking('${b.id}')" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold">حفظ</button>
+                                    <button type="button" onclick="cancelInlineEditBooking()" class="px-2.5 py-1 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-bold">إلغاء</button>
+                                </td>
+                            </tr>
+                        `;
+                    }
+
+                    return `
+                        <tr class="hover:bg-slate-50/80">
+                            <td class="py-3 px-3 font-mono font-extrabold text-navy-950 whitespace-nowrap">${escapeHtml(b.bookNo)}</td>
+                            <td class="py-3 px-3 font-bold text-slate-800 whitespace-nowrap">${escapeHtml(b.shipper)}</td>
+                            <td class="py-3 px-3 font-bold text-marine-700 whitespace-nowrap">${escapeHtml(b.salesRep)}</td>
+                            <td class="py-3 px-3 font-mono text-[11px] whitespace-nowrap">
+                                <div class="text-slate-700 font-bold">B/L: ${escapeHtml(b.blNo || '—')}</div>
+                                <div class="text-marine-700 font-extrabold">UCR: ${escapeHtml(b.ucrNo || '—')}</div>
+                            </td>
+                            <td class="py-3 px-3 font-mono text-xs whitespace-nowrap">${escapeHtml(b.pol)} ← ${escapeHtml(b.pod)}</td>
+                            <td class="py-3 px-3 text-xs text-slate-600 whitespace-nowrap">${escapeHtml(b.line)} • ${escapeHtml(b.eta)}</td>
+                            <td class="py-3 px-3 font-mono font-bold text-slate-800">${totals.containers}</td>
+                            <td class="py-3 px-3 font-mono font-bold text-slate-700">${formatUsd(totals.costPerUnit)}</td>
+                            <td class="py-3 px-3 font-mono font-bold text-slate-700">${formatUsd(totals.sellPerUnit)}</td>
+                            <td class="py-3 px-3 font-mono font-bold text-rose-700">${formatUsd(totals.totalCostUsd)}</td>
+                            <td class="py-3 px-3 font-mono font-extrabold text-emerald-700">${totals.totalUsd > 0 ? formatUsd(totals.totalUsd) : '<span class="text-amber-600 font-bold">لم يُسعّر</span>'}</td>
+                            <td class="py-3 px-3 whitespace-nowrap">
+                                <div class="flex items-center gap-1.5">
+                                    <span class="px-2 py-0.5 rounded-full text-[10px] font-mono font-extrabold ${docCount > 0 ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-600'}">${docCount} ملف</span>
+                                    <button type="button" onclick="openDocumentsModal('${b.id}')" class="px-2.5 py-1 rounded-lg bg-marine-50 hover:bg-marine-100 text-marine-700 border border-marine-200 text-[11px] font-extrabold transition">
+                                        📎 Add Document
+                                    </button>
+                                </div>
+                            </td>
+                            <td class="py-3 px-3 text-[11px] text-slate-500 whitespace-nowrap">
+                                <div class="font-bold text-slate-700">${escapeHtml(b.updatedBy || 'نظام الكوثر')}</div>
+                                <div>${escapeHtml(b.updatedAt || '')}</div>
+                            </td>
+                            <td class="py-3 px-3 whitespace-nowrap">
+                                <div class="flex items-center gap-1.5">
+                                    ${nextStageId ? `<button type="button" onclick="changeBookingStageQuick('${b.id}', '${nextStageId}')" class="px-2.5 py-1 rounded-lg bg-navy-900 hover:bg-navy-800 text-white text-[11px] font-extrabold">${escapeHtml(nextStageLabel)}</button>` : ''}
+                                    <button type="button" onclick="startInlineEditBooking('${b.id}')" class="px-2.5 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 text-[11px] font-extrabold">تعديل</button>
+                                    <button type="button" onclick="deleteBooking('${b.id}')" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-[11px] font-extrabold">حذف</button>
+                                </div>
+                            </td>
+                        </tr>
+                    `;
+                }).join('');
+
+                return `
+                    <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden">
+                        <div class="px-5 py-3.5 bg-slate-50/80 border-b border-slate-200/80 flex flex-wrap items-center justify-between gap-2">
+                            <div class="flex items-center gap-2.5">
+                                <button type="button" onclick="setShipmentStageFilter('${stageObj.id}')" class="text-sm sm:text-base font-black text-navy-950 hover:text-marine-700 transition">${escapeHtml(stageObj.label)}</button>
+                                <span class="px-2.5 py-0.5 rounded-full bg-navy-950 text-white text-xs font-mono font-bold">${list.length}</span>
+                                <span class="text-xs text-slate-500 hidden sm:inline">${escapeHtml(stageObj.subtitle)}</span>
+                            </div>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-right text-xs">
+                                <thead class="bg-white text-slate-600 border-b border-slate-200">
+                                    <tr>
+                                        <th class="py-3 px-3 font-extrabold">رقم الحجز</th>
+                                        <th class="py-3 px-3 font-extrabold">العميل</th>
+                                        <th class="py-3 px-3 font-extrabold">السيلز</th>
+                                        <th class="py-3 px-3 font-extrabold">B/L & UCR</th>
+                                        <th class="py-3 px-3 font-extrabold">المسار</th>
+                                        <th class="py-3 px-3 font-extrabold">الخط / الموعد</th>
+                                        <th class="py-3 px-3 font-extrabold">الحاويات</th>
+                                        <th class="py-3 px-3 font-extrabold">تكلفة الشحنة ($)</th>
+                                        <th class="py-3 px-3 font-extrabold">العائد للشحنة ($)</th>
+                                        <th class="py-3 px-3 font-extrabold">إجمالي التكاليف ($)</th>
+                                        <th class="py-3 px-3 font-extrabold">إجمالي العائد ($)</th>
+                                        <th class="py-3 px-3 font-extrabold">المستندات (Documents)</th>
+                                        <th class="py-3 px-3 font-extrabold">آخر تعديل</th>
+                                        <th class="py-3 px-3 font-extrabold">إجراءات</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-100">
+                                    ${rowsHtml || `<tr><td colspan="14" class="py-6 px-4 text-center text-slate-400 font-bold">لا توجد شحنات في هذه المرحلة</td></tr>`}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function setCollectionFilter(mode) {
+            collectionFilter = mode;
+            const unpaidBtn = document.getElementById('btnFilterUnpaid');
+            const paidBtn = document.getElementById('btnFilterPaid');
+            if (unpaidBtn && paidBtn) {
+                if (mode === 'unpaid') {
+                    unpaidBtn.className = 'px-4 py-2 rounded-xl text-xs font-extrabold transition bg-amber-500 text-white shadow-sm';
+                    paidBtn.className = 'px-4 py-2 rounded-xl text-xs font-extrabold transition bg-slate-100 hover:bg-slate-200 text-slate-700';
+                } else {
+                    paidBtn.className = 'px-4 py-2 rounded-xl text-xs font-extrabold transition bg-emerald-600 text-white shadow-sm';
+                    unpaidBtn.className = 'px-4 py-2 rounded-xl text-xs font-extrabold transition bg-slate-100 hover:bg-slate-200 text-slate-700';
+                }
+            }
+            renderCollectionTab();
+        }
+
+        function markBookingPaid(bookingId) {
+            const idx = STATE.bookings.findIndex(b => b.id === bookingId);
+            if (idx === -1) return;
+            const booking = STATE.bookings[idx];
+            if (booking.paid) return;
+
+            const totals = getBookingTotals(booking);
+            booking.paid = true;
+            booking.updatedBy = STATE.currentUser;
+            booking.updatedAt = new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+
+            if (totals.totalUsd > 0) {
+                STATE.vaultUsd = +(STATE.vaultUsd + totals.totalUsd).toFixed(2);
+                STATE.vaultTransactions.unshift({
+                    id: 'vt_' + Date.now(),
+                    date: todayIso(),
+                    type: 'deposit',
+                    currency: 'USD',
+                    amount: totals.totalUsd,
+                    note: 'تحصيل شحنة رقم ' + booking.bookNo + ' (' + booking.shipper + ')',
+                    by: STATE.currentUser
+                });
+            }
+
+            saveState();
+            renderAll();
+            showToast('تم تأكيد السداد وإضافة المبلغ إلى الخزنة');
+        }
+
+        function renderCollectionTab() {
+            const summaryCards = document.getElementById('collectionSummaryCards');
+            const tbody = document.getElementById('collectionTableBody');
+            const titleEl = document.getElementById('collectionTableTitle');
+            if (!summaryCards || !tbody) return;
+
+            const paidList = STATE.bookings.filter(b => !!b.paid);
+            const unpaidList = STATE.bookings.filter(b => !b.paid);
+
+            const paidSum = paidList.reduce((acc, b) => +(acc + getBookingTotals(b).totalUsd).toFixed(2), 0);
+            const unpaidSum = unpaidList.reduce((acc, b) => +(acc + getBookingTotals(b).totalUsd).toFixed(2), 0);
+
+            summaryCards.innerHTML = `
+                <button type="button" onclick="setCollectionFilter('paid')" class="text-right bg-white hover:border-emerald-400 rounded-2xl border border-emerald-200 p-4 shadow-sm transition">
+                    <div class="text-xs font-bold text-emerald-800">اللي ادفعوا (${paidList.length})</div>
+                    <div class="text-xl font-black font-mono text-emerald-900 mt-1">${formatUsd(paidSum)}</div>
+                </button>
+                <button type="button" onclick="setCollectionFilter('unpaid')" class="text-right bg-white hover:border-amber-400 rounded-2xl border border-amber-200 p-4 shadow-sm transition">
+                    <div class="text-xs font-bold text-amber-800">اللي لسه مادفعوش (${unpaidList.length})</div>
+                    <div class="text-xl font-black font-mono text-amber-900 mt-1">${formatUsd(unpaidSum)}</div>
+                </button>
+                <button type="button" onclick="switchTab('vault')" class="text-right bg-white hover:border-navy-400 rounded-2xl border border-slate-200 p-4 shadow-sm transition">
+                    <div class="text-xs font-bold text-slate-600">رصيد الخزنة بالدولار</div>
+                    <div class="text-xl font-black font-mono text-navy-950 mt-1">${formatUsd(STATE.vaultUsd)}</div>
+                </button>
+            `;
+
+            const activeRows = collectionFilter === 'paid' ? paidList : unpaidList;
+            if (titleEl) {
+                titleEl.textContent = collectionFilter === 'paid' ? 'اللي ادفعوا' : 'اللي لسه مادفعوش';
+            }
+
+            tbody.innerHTML = activeRows.map(b => {
+                const t = getBookingTotals(b);
+                return `
+                    <tr class="hover:bg-slate-50/70">
+                        <td class="py-3 px-4 font-mono font-extrabold text-navy-950">${escapeHtml(b.bookNo)}</td>
+                        <td class="py-3 px-4 font-mono text-slate-600">${escapeHtml(b.blNo || '—')}</td>
+                        <td class="py-3 px-4 font-mono font-bold text-marine-700">${escapeHtml(b.ucrNo || '—')}</td>
+                        <td class="py-3 px-4 font-bold text-slate-800">${escapeHtml(b.shipper)}</td>
+                        <td class="py-3 px-4 font-bold text-marine-700">${escapeHtml(b.salesRep)}</td>
+                        <td class="py-3 px-4 font-bold text-slate-700">${escapeHtml(getStageLabel(b.stage))}</td>
+                        <td class="py-3 px-4 font-mono font-extrabold text-emerald-700">${formatUsd(t.totalUsd)}</td>
+                        <td class="py-3 px-4">
+                            <span class="px-2.5 py-0.5 rounded-lg text-[11px] font-extrabold ${
+                                b.paid ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'
+                            }">${b.paid ? 'تم السداد ✓' : 'لسه مادفعش'}</span>
+                        </td>
+                        <td class="py-3 px-4 whitespace-nowrap">
+                            <div class="flex items-center gap-1.5">
+                                ${!b.paid ? `<button type="button" onclick="markBookingPaid('${b.id}')" class="px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold">تأكيد السداد</button>` : ''}
+                                <button type="button" onclick="switchTab('shipments'); startInlineEditBooking('${b.id}')" class="px-2.5 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-extrabold">تعديل</button>
+                                <button type="button" onclick="deleteBooking('${b.id}')" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-extrabold">حذف</button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('') || `<tr><td colspan="9" class="py-6 px-4 text-center text-slate-400 font-bold">لا توجد شحنات في هذه القائمة</td></tr>`;
+        }
+
+        function renderAccountsTab() {
+            if (!canViewAccountsAndPayroll()) return;
+            const summaryCards = document.getElementById('accountsSummaryCards');
+            const tbody = document.getElementById('accountsTableBody');
+            if (!summaryCards || !tbody) return;
+
+            const sailedBookings = STATE.bookings.filter(b => b.stage === 'sailed');
+            let sumTax3 = 0;
+            let sumComm10 = 0;
+            let sumShare15 = 0;
+            let sumNetAfterAll = 0;
+            let sumRevenue = 0;
+
+            const rowsHtml = sailedBookings.map(b => {
+                const c = getShipmentTaxAndShares(b);
+                sumTax3 = +(sumTax3 + c.tax3).toFixed(2);
+                sumComm10 = +(sumComm10 + c.commission10).toFixed(2);
+                sumShare15 = +(sumShare15 + c.share15).toFixed(2);
+                sumNetAfterAll = +(sumNetAfterAll + c.netProfitAfterDeductions).toFixed(2);
+                sumRevenue = +(sumRevenue + c.totalUsd).toFixed(2);
+
+                return `
+                    <tr class="hover:bg-slate-50/70">
+                        <td class="py-3 px-4 font-mono font-extrabold text-navy-950">${escapeHtml(b.bookNo)}</td>
+                        <td class="py-3 px-4 font-mono text-slate-600">${escapeHtml(b.blNo || '—')}</td>
+                        <td class="py-3 px-4 font-mono font-bold text-marine-700">${escapeHtml(b.ucrNo || '—')}</td>
+                        <td class="py-3 px-4 font-bold text-slate-800">${escapeHtml(b.shipper)} <span class="text-marine-700">(${escapeHtml(b.salesRep)})</span></td>
+                        <td class="py-3 px-4 font-mono font-bold text-slate-800">${formatUsd(c.totalUsd)}</td>
+                        <td class="py-3 px-4 font-mono font-bold text-rose-700">${formatUsd(c.totalCostUsd)}</td>
+                        <td class="py-3 px-4 font-mono font-bold text-navy-950">${formatUsd(c.grossProfit)}</td>
+                        <td class="py-3 px-4 font-mono font-bold text-amber-700">${formatUsd(c.tax3)}</td>
+                        <td class="py-3 px-4 font-mono font-bold text-slate-800">${formatUsd(c.afterTax)}</td>
+                        <td class="py-3 px-4 font-mono font-bold text-marine-700">${formatUsd(c.commission10)}</td>
+                        <td class="py-3 px-4 font-mono font-bold text-indigo-700">${formatUsd(c.share15)}</td>
+                        <td class="py-3 px-4 font-mono font-black text-emerald-700">${formatUsd(c.netProfitAfterDeductions)}</td>
+                        <td class="py-3 px-4">
+                            <span class="px-2 py-0.5 rounded-lg text-[11px] font-extrabold ${
+                                b.paid ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'
+                            }">${b.paid ? 'سددت' : 'لسه مدفعوش'}</span>
+                        </td>
+                        <td class="py-3 px-4">
+                            ${!b.paid ? `<button type="button" onclick="markBookingPaid('${b.id}')" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-[11px] font-extrabold">تحصيل</button>` : '—'}
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            summaryCards.innerHTML = `
+                <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+                    <div class="text-xs font-bold text-slate-500">عائد الشحنات الخارجة</div>
+                    <div class="text-lg font-black font-mono text-navy-950 mt-1">${formatUsd(sumRevenue)}</div>
+                </div>
+                <div class="bg-white rounded-2xl border border-amber-200 p-4 shadow-sm">
+                    <div class="text-xs font-bold text-amber-800">ضرائب (3%)</div>
+                    <div class="text-lg font-black font-mono text-amber-900 mt-1">${formatUsd(sumTax3)}</div>
+                </div>
+                <div class="bg-white rounded-2xl border border-teal-200 p-4 shadow-sm">
+                    <div class="text-xs font-bold text-teal-800">عمولات السيلز (10%)</div>
+                    <div class="text-lg font-black font-mono text-teal-900 mt-1">${formatUsd(sumComm10)}</div>
+                </div>
+                <div class="bg-white rounded-2xl border border-indigo-200 p-4 shadow-sm">
+                    <div class="text-xs font-bold text-indigo-800">نسبة (15%)</div>
+                    <div class="text-lg font-black font-mono text-indigo-900 mt-1">${formatUsd(sumShare15)}</div>
+                </div>
+                <div class="bg-white rounded-2xl border border-emerald-200 p-4 shadow-sm">
+                    <div class="text-xs font-bold text-emerald-800">صافي الربح بعد العمولات والضرائب</div>
+                    <div class="text-lg font-black font-mono text-emerald-900 mt-1">${formatUsd(sumNetAfterAll)}</div>
+                </div>
+            `;
+
+            tbody.innerHTML = rowsHtml || `<tr><td colspan="14" class="py-6 px-4 text-center text-slate-400 font-bold">لا توجد شحنات خرجت من الميناء بعد</td></tr>`;
+        }
+
+        function settleItemFromVault(settlementKey, amountUsd, labelNote) {
+            const amt = +Number(amountUsd || 0).toFixed(2);
+            if (!(amt > 0)) {
+                showToast('لا يوجد مبلغ مستحق للسداد');
+                return;
+            }
+            if (STATE.settledCommissions[settlementKey]) {
+                showToast('تم السداد مسبقاً');
+                return;
+            }
+
+            STATE.settledCommissions[settlementKey] = {
+                amount: amt,
+                settledAt: todayIso(),
+                by: STATE.currentUser
+            };
+            STATE.vaultUsd = +(STATE.vaultUsd - amt).toFixed(2);
+            STATE.vaultTransactions.unshift({
+                id: 'vt_' + Date.now(),
+                date: todayIso(),
+                type: 'withdraw',
+                currency: 'USD',
+                amount: amt,
+                note: labelNote,
+                by: STATE.currentUser
+            });
+
+            saveState();
+            renderAll();
+            showToast('تم السداد وخصم ' + formatUsd(amt) + ' من الخزنة');
+        }
+
+        function saveStaffSalary(staffIndex) {
+            if (!canViewAccountsAndPayroll()) return;
+            const member = STAFF_CREDENTIALS[staffIndex];
+            if (!member) return;
+
+            const amtInput = document.getElementById('salaryInput_' + staffIndex);
+            const currInput = document.getElementById('salaryCurrency_' + staffIndex);
+            const amount = Math.max(0, parseFloat(amtInput?.value) || 0);
+            const currency = currInput?.value === 'USD' ? 'USD' : 'EGP';
+
+            if (!STATE.staffSalaries) STATE.staffSalaries = {};
+            STATE.staffSalaries[member.name] = {
+                amount: +amount.toFixed(2),
+                currency
+            };
+
+            saveState();
+            renderPayrollTab();
+            showToast('تم حفظ مرتب ' + member.name);
+        }
+
+        function deductStaffSalaryFromVault(staffIndex) {
+            if (!canViewAccountsAndPayroll()) return;
+            const member = STAFF_CREDENTIALS[staffIndex];
+            if (!member) return;
+
+            const amtInput = document.getElementById('salaryInput_' + staffIndex);
+            const currInput = document.getElementById('salaryCurrency_' + staffIndex);
+            const amount = Math.max(0, parseFloat(amtInput?.value) || 0);
+            const currency = currInput?.value === 'USD' ? 'USD' : 'EGP';
+
+            if (!(amount > 0)) {
+                showToast('يرجى إدخال قيمة المرتب أولاً قبل الخصم من الخزنة');
+                return;
+            }
+
+            if (!STATE.staffSalaries) STATE.staffSalaries = {};
+            STATE.staffSalaries[member.name] = {
+                amount: +amount.toFixed(2),
+                currency
+            };
+
+            const roundedAmt = +amount.toFixed(2);
+            if (currency === 'USD') {
+                STATE.vaultUsd = +(STATE.vaultUsd - roundedAmt).toFixed(2);
+            } else {
+                STATE.vaultEgp = +(STATE.vaultEgp - roundedAmt).toFixed(2);
+            }
+
+            STATE.vaultTransactions.unshift({
+                id: 'vt_' + Date.now(),
+                date: todayIso(),
+                type: 'withdraw',
+                currency,
+                amount: roundedAmt,
+                note: 'صرف مرتب: ' + member.name + ' (' + member.role + ')',
+                by: STATE.currentUser
+            });
+
+            saveState();
+            renderAll();
+            const formatted = currency === 'USD' ? formatUsd(roundedAmt) : formatEgp(roundedAmt);
+            showToast('تم صرف مرتب ' + member.name + ' وخصم ' + formatted + ' من الخزنة');
+        }
+
+        function renderPayrollTab() {
+            if (!canViewAccountsAndPayroll()) return;
+            const container = document.getElementById('payrollCardsContainer');
+            if (!container) return;
+
+            const sailedBookings = STATE.bookings.filter(b => b.stage === 'sailed');
+
+            const salariesRowsHtml = STAFF_CREDENTIALS.map((member, idx) => {
+                const salObj = (STATE.staffSalaries && STATE.staffSalaries[member.name]) || { amount: 0, currency: 'EGP' };
+                const paidCount = STATE.vaultTransactions.filter(tx =>
+                    tx.type === 'withdraw' && String(tx.note || '').startsWith('صرف مرتب: ' + member.name)
+                ).length;
+
+                return `
+                    <tr class="hover:bg-slate-50/70">
+                        <td class="py-3 px-4 font-extrabold text-navy-950 whitespace-nowrap">${escapeHtml(member.name)}</td>
+                        <td class="py-3 px-4 font-bold text-slate-600 whitespace-nowrap">${escapeHtml(member.role)}</td>
+                        <td class="py-3 px-4">
+                            <div class="flex items-center gap-2">
+                                <input type="number" id="salaryInput_${idx}" min="0" step="0.01" value="${salObj.amount}" placeholder="0.00" class="w-32 px-3 py-1.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:outline-none focus:border-marine-600 text-xs font-mono font-black text-navy-950" />
+                                <select id="salaryCurrency_${idx}" class="px-2.5 py-1.5 rounded-xl border border-slate-300 bg-slate-50 text-xs font-extrabold text-slate-700">
+                                    <option value="EGP" ${salObj.currency === 'EGP' ? 'selected' : ''}>ج.م (EGP)</option>
+                                    <option value="USD" ${salObj.currency === 'USD' ? 'selected' : ''}>دولار ($)</option>
+                                </select>
+                            </div>
+                        </td>
+                        <td class="py-3 px-4 font-mono font-bold text-slate-600 whitespace-nowrap">
+                            ${paidCount > 0 ? `<span class="px-2.5 py-0.5 rounded-lg bg-emerald-100 text-emerald-800 text-[11px] font-extrabold">صُرف (${paidCount} مرة)</span>` : '<span class="text-slate-400">لم يُصرف بعد</span>'}
+                        </td>
+                        <td class="py-3 px-4 whitespace-nowrap">
+                            <div class="flex items-center gap-2">
+                                <button type="button" onclick="saveStaffSalary(${idx})" class="px-3 py-1.5 rounded-xl bg-navy-950 hover:bg-navy-800 text-white text-xs font-extrabold transition">
+                                    حفظ المرتب
+                                </button>
+                                <button type="button" onclick="deductStaffSalaryFromVault(${idx})" class="px-3.5 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold shadow-sm transition">
+                                    خصم من الخزنة
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            const salariesCardHtml = `
+                <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden">
+                    <div class="px-5 py-4 bg-gradient-to-l from-navy-950 to-navy-800 text-white flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <h3 class="text-sm sm:text-base font-black">مرتبات فريق العمل (تحديد المرتب والخصم المباشر من الخزنة)</h3>
+                            <p class="text-[11px] text-teal-100/85 mt-0.5">يمكن لصاحب الشركة أو يوسف محمد أو أحمد محمد تحديد راتب كل موظف وخصمه مباشرة من الخزنة</p>
+                        </div>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-right text-xs">
+                            <thead class="bg-slate-50 text-slate-600 border-b border-slate-200">
+                                <tr>
+                                    <th class="py-3 px-4 font-extrabold">اسم الموظف</th>
+                                    <th class="py-3 px-4 font-extrabold">الدور الوظيفي</th>
+                                    <th class="py-3 px-4 font-extrabold">المرتب والعملة</th>
+                                    <th class="py-3 px-4 font-extrabold">سجل الصرف</th>
+                                    <th class="py-3 px-4 font-extrabold">إجراءات</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100">
+                                ${salariesRowsHtml}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+
+            const salesSectionsHtml = SALES_REPS.map(repName => {
+                const repBookings = sailedBookings.filter(b => b.salesRep === repName);
+                let totalRepRevenue = 0;
+                let totalRepComm = 0;
+                let totalRepNetProfit = 0;
+
+                const rowsHtml = repBookings.map(b => {
+                    const c = getShipmentTaxAndShares(b);
+                    totalRepRevenue = +(totalRepRevenue + c.totalUsd).toFixed(2);
+                    totalRepComm = +(totalRepComm + c.commission10).toFixed(2);
+                    totalRepNetProfit = +(totalRepNetProfit + c.netProfitAfterDeductions).toFixed(2);
+
+                    const key = 'ship_comm_' + b.id;
+                    const isSettled = !!STATE.settledCommissions[key];
+
+                    return `
+                        <tr class="hover:bg-slate-50/70">
+                            <td class="py-3 px-4 font-mono font-extrabold text-navy-950">${escapeHtml(b.bookNo)}</td>
+                            <td class="py-3 px-4 font-bold text-slate-800">${escapeHtml(b.shipper)}</td>
+                            <td class="py-3 px-4 font-mono text-slate-600">${escapeHtml(b.pod)}</td>
+                            <td class="py-3 px-4 font-mono font-bold text-slate-800">${formatUsd(c.totalUsd)}</td>
+                            <td class="py-3 px-4 font-mono font-bold text-amber-700">${formatUsd(c.commission10)}</td>
+                            <td class="py-3 px-4 font-mono font-black text-emerald-700">${formatUsd(c.netProfitAfterDeductions)}</td>
+                            <td class="py-3 px-4">
+                                ${isSettled
+                                    ? '<span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 text-xs font-extrabold">تم السداد</span>'
+                                    : `<button type="button" onclick="settleItemFromVault('${key}', ${c.commission10}, 'سداد عمولة 10% شحنة ${escapeHtml(b.bookNo)} - ${escapeHtml(repName)}')" class="px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold">خصم من الخزنة</button>`
+                                }
+                            </td>
+                        </tr>
+                    `;
+                }).join('');
+
+                return `
+                    <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden">
+                        <div class="px-5 py-4 bg-slate-50/70 border-b border-slate-200/80 flex flex-wrap items-center justify-between gap-3">
+                            <div class="flex flex-wrap items-center gap-2.5">
+                                <button type="button" onclick="switchTab('payroll')" class="text-sm sm:text-base font-black text-navy-950 hover:text-marine-700 transition">${escapeHtml(repName)}</button>
+                                <span class="px-2.5 py-0.5 rounded-full bg-marine-100 text-marine-700 text-xs font-extrabold">${repBookings.length} شحنة خارجة</span>
+                                <span class="text-xs font-bold text-slate-600">عائد: <span class="font-mono font-black text-navy-950">${formatUsd(totalRepRevenue)}</span></span>
+                                <span class="text-xs font-bold text-amber-800">عمولة (10%): <span class="font-mono font-black text-amber-700">${formatUsd(totalRepComm)}</span></span>
+                                <span class="text-xs font-bold text-emerald-800">صافي الربح: <span class="font-mono font-black text-emerald-700">${formatUsd(totalRepNetProfit)}</span></span>
+                            </div>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-right text-xs">
+                                <thead class="bg-white text-slate-600 border-b border-slate-200">
+                                    <tr>
+                                        <th class="py-3 px-4 font-extrabold">رقم الحجز</th>
+                                        <th class="py-3 px-4 font-extrabold">العميل</th>
+                                        <th class="py-3 px-4 font-extrabold">ميناء الوصول</th>
+                                        <th class="py-3 px-4 font-extrabold">إجمالي العائد</th>
+                                        <th class="py-3 px-4 font-extrabold">عمولة الشحنة (10%)</th>
+                                        <th class="py-3 px-4 font-extrabold">صافي الربح بعد العمولات والضرائب</th>
+                                        <th class="py-3 px-4 font-extrabold">سداد من الخزنة</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-100">
+                                    ${rowsHtml || `<tr><td colspan="7" class="py-5 px-4 text-center text-slate-400 font-bold">لا توجد شحنات خارجة لهذا السيلز</td></tr>`}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            const total15Percent = sailedBookings.reduce((acc, b) => +(acc + getShipmentTaxAndShares(b).share15).toFixed(2), 0);
+            const totalNetProfitAll = sailedBookings.reduce((acc, b) => +(acc + getShipmentTaxAndShares(b).netProfitAfterDeductions).toFixed(2), 0);
+            const unsettled15Count = sailedBookings.filter(b => !STATE.settledCommissions['share_15_ship_' + b.id]).length;
+
+            const share15RowsHtml = sailedBookings.map(b => {
+                const c = getShipmentTaxAndShares(b);
+                const key = 'share_15_ship_' + b.id;
+                const isSettled = !!STATE.settledCommissions[key];
+
+                return `
+                    <tr class="hover:bg-slate-50/70">
+                        <td class="py-3 px-4 font-mono font-extrabold text-navy-950">${escapeHtml(b.bookNo)}</td>
+                        <td class="py-3 px-4 font-bold text-slate-800">${escapeHtml(b.shipper)}</td>
+                        <td class="py-3 px-4 font-bold text-marine-700">${escapeHtml(b.salesRep)}</td>
+                        <td class="py-3 px-4 font-mono text-slate-600">${escapeHtml(b.pod)}</td>
+                        <td class="py-3 px-4 font-mono font-bold text-slate-800">${formatUsd(c.totalUsd)}</td>
+                        <td class="py-3 px-4 font-mono font-black text-indigo-700">${formatUsd(c.share15)}</td>
+                        <td class="py-3 px-4">
+                            ${isSettled
+                                ? '<span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 text-xs font-extrabold">تم السداد</span>'
+                                : `<button type="button" onclick="settleItemFromVault('${key}', ${c.share15}, 'سداد نسبة 15% شحنة ${escapeHtml(b.bookNo)} - ${escapeHtml(b.shipper)}')" class="px-3 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold">خصم من الخزنة</button>`
+                            }
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            const share15CardHtml = `
+                <div class="bg-white rounded-2xl border border-indigo-200 shadow-sm overflow-hidden">
+                    <div class="px-5 py-4 bg-indigo-950/60 border-b border-indigo-900/50 flex flex-wrap items-center justify-between gap-4">
+                        <div class="space-y-1">
+                            <div class="text-sm font-black text-white">نسبة 15% مقسّمة لكل شحنة</div>
+                            <div class="text-xs text-slate-300">
+                                إجمالي نسبة 15%: <span class="font-mono font-black text-indigo-300">${formatUsd(total15Percent)}</span>
+                                • إجمالي صافي الربح بعد العمولات والضرائب: <span class="font-mono font-black text-emerald-400">${formatUsd(totalNetProfitAll)}</span>
+                            </div>
+                        </div>
+                        <div class="text-xs font-extrabold text-indigo-200">
+                            ${unsettled15Count > 0 ? `${unsettled15Count} شحنة بانتظار الخصم` : 'تم خصم جميع الشحنات ✓'}
+                        </div>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-right text-xs">
+                            <thead class="bg-white text-slate-600 border-b border-slate-200">
+                                <tr>
+                                    <th class="py-3 px-4 font-extrabold">رقم الحجز</th>
+                                    <th class="py-3 px-4 font-extrabold">العميل</th>
+                                    <th class="py-3 px-4 font-extrabold">السيلز</th>
+                                    <th class="py-3 px-4 font-extrabold">ميناء الوصول</th>
+                                    <th class="py-3 px-4 font-extrabold">إجمالي العائد</th>
+                                    <th class="py-3 px-4 font-extrabold">نسبة الشحنة (15%)</th>
+                                    <th class="py-3 px-4 font-extrabold">سداد من الخزنة</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100">
+                                ${share15RowsHtml || `<tr><td colspan="7" class="py-5 px-4 text-center text-slate-400 font-bold">لا توجد شحنات خارجة من الميناء</td></tr>`}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+
+            container.innerHTML = salariesCardHtml + share15CardHtml + salesSectionsHtml;
+        }
+
+        function setProfitStatusFilter(filterMode) {
+            profitStatusFilter = filterMode;
+            renderProfitStatusTab();
+        }
+
+        function renderProfitStatusTab() {
+            if (!canViewAccountsAndPayroll()) return;
+            const summaryEl = document.getElementById('profitStatusSummaryCards');
+            const tbody = document.getElementById('profitStatusTableBody');
+            if (!summaryEl || !tbody) return;
+
+            let paidNetProfit = 0;
+            let unpaidNetProfit = 0;
+            let paidCount = 0;
+            let unpaidCount = 0;
+
+            const enriched = STATE.bookings.map(b => {
+                const calc = getShipmentTaxAndShares(b);
+                const netProfit = getBookingNetProfitValue(b);
+                const isPaid = !!b.paid;
+
+                if (isPaid) {
+                    paidNetProfit = +(paidNetProfit + netProfit).toFixed(2);
+                    paidCount++;
+                } else {
+                    unpaidNetProfit = +(unpaidNetProfit + netProfit).toFixed(2);
+                    unpaidCount++;
+                }
+
+                return { b, calc, netProfit, isPaid };
+            });
+
+            const filteredRows = enriched.filter(item => {
+                if (profitStatusFilter === 'paid') return item.isPaid;
+                if (profitStatusFilter === 'unpaid') return !item.isPaid;
+                return true;
+            });
+
+            const rowsHtml = filteredRows.map(({ b, calc, netProfit, isPaid }) => `
+                <tr class="hover:bg-slate-50/70">
+                    <td class="py-3 px-4 font-mono font-extrabold text-navy-950">${escapeHtml(b.bookNo)}</td>
+                    <td class="py-3 px-4 font-mono text-slate-600">${escapeHtml(b.blNo || '—')}</td>
+                    <td class="py-3 px-4 font-mono font-bold text-marine-700">${escapeHtml(b.ucrNo || '—')}</td>
+                    <td class="py-3 px-4 font-bold text-slate-800">${escapeHtml(b.shipper)}</td>
+                    <td class="py-3 px-4 font-bold text-marine-700">${escapeHtml(b.salesRep)}</td>
+                    <td class="py-3 px-4 font-bold text-slate-700">${escapeHtml(getStageLabel(b.stage))}</td>
+                    <td class="py-3 px-4 whitespace-nowrap">
+                        <span class="px-2.5 py-0.5 rounded-lg text-[11px] font-extrabold ${
+                            isPaid ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'
+                        }">${isPaid ? 'سددت' : 'لسه مدفعوش'}</span>
+                    </td>
+                    <td class="py-3 px-4 font-mono font-bold text-slate-800">${formatUsd(calc.totalUsd)}</td>
+                    <td class="py-3 px-4 font-mono font-bold text-rose-700">${formatUsd(calc.totalCostUsd)}</td>
+                    <td class="py-3 px-4 font-mono font-black ${netProfit >= 0 ? 'text-emerald-700' : 'text-rose-700'}">${formatUsd(netProfit)}</td>
+                </tr>
+            `).join('');
+
+            const totalNetProfit = +(paidNetProfit + unpaidNetProfit).toFixed(2);
+
+            summaryEl.innerHTML = `
+                <button type="button" onclick="setProfitStatusFilter('paid')" class="text-right bg-emerald-50 hover:bg-emerald-100/70 rounded-2xl border-2 ${
+                    profitStatusFilter === 'paid' ? 'border-emerald-600 ring-2 ring-emerald-200' : 'border-emerald-200'
+                } p-5 shadow-sm transition cursor-pointer">
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="text-xs font-extrabold text-emerald-800">صافي الربح للعملاء اللي سددت (${paidCount} شحنة)</div>
+                        <span class="text-[11px] font-extrabold text-emerald-700 underline">عرض ←</span>
+                    </div>
+                    <div class="text-2xl font-black font-mono text-emerald-950 mt-1">${formatUsd(paidNetProfit)}</div>
+                </button>
+                <button type="button" onclick="setProfitStatusFilter('unpaid')" class="text-right bg-amber-50 hover:bg-amber-100/70 rounded-2xl border-2 ${
+                    profitStatusFilter === 'unpaid' ? 'border-amber-600 ring-2 ring-amber-200' : 'border-amber-200'
+                } p-5 shadow-sm transition cursor-pointer">
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="text-xs font-extrabold text-amber-800">صافي الربح للعملاء اللي لسه مدفعوش (${unpaidCount} شحنة)</div>
+                        <span class="text-[11px] font-extrabold text-amber-700 underline">عرض ←</span>
+                    </div>
+                    <div class="text-2xl font-black font-mono text-amber-950 mt-1">${formatUsd(unpaidNetProfit)}</div>
+                </button>
+                <button type="button" onclick="setProfitStatusFilter('all')" class="text-right bg-navy-950 hover:bg-navy-900 text-white rounded-2xl border-2 ${
+                    profitStatusFilter === 'all' ? 'border-amber-400 ring-2 ring-amber-400/30' : 'border-navy-800'
+                } p-5 shadow-sm transition cursor-pointer">
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="text-xs font-extrabold text-teal-200">التوتال (إجمالي صافي الربح)</div>
+                        <span class="text-[11px] font-extrabold text-amber-300 underline">عرض الكل (${STATE.bookings.length}) ←</span>
+                    </div>
+                    <div class="text-2xl font-black font-mono text-amber-300 mt-1">${formatUsd(totalNetProfit)}</div>
+                </button>
+            `;
+
+            tbody.innerHTML = rowsHtml || `<tr><td colspan="10" class="py-6 px-4 text-center text-slate-400 font-bold">لا توجد شحنات في هذا التصنيف</td></tr>`;
+        }
+
+        function renderCustomersTab() {
+            const tbody = document.getElementById('customersTableBody');
+            if (!tbody) return;
+
+            tbody.innerHTML = STATE.customers.map(c => {
+                const count = STATE.bookings.filter(b => b.shipper.trim().toLowerCase() === c.name.trim().toLowerCase()).length;
+                return `
+                    <tr class="hover:bg-slate-50/70">
+                        <td class="py-3 px-4 font-extrabold text-navy-950">${escapeHtml(c.name)}</td>
+                        <td class="py-3 px-4 font-bold text-marine-700">${escapeHtml(c.salesRep)}</td>
+                        <td class="py-3 px-4 text-slate-600">${escapeHtml(c.country || '—')}</td>
+                        <td class="py-3 px-4 font-mono font-bold text-slate-800">${count}</td>
+                        <td class="py-3 px-4">
+                            <button type="button" onclick="deleteCustomer('${c.id}')" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-extrabold">حذف</button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function deleteCustomer(customerId) {
+            STATE.customers = STATE.customers.filter(c => c.id !== customerId);
+            saveState();
+            renderCustomersTab();
+            showToast('تم حذف العميل');
+        }
+
+        function renderExpensesTab() {
+            const tbody = document.getElementById('expensesTableBody');
+            if (!tbody) return;
+
+            tbody.innerHTML = STATE.expenses.map(exp => `
+                <tr class="hover:bg-slate-50/70">
+                    <td class="py-3 px-4 font-bold text-slate-800">${escapeHtml(exp.title)}</td>
+                    <td class="py-3 px-4 font-mono font-extrabold text-rose-700">${exp.currency === 'EGP' ? formatEgp(exp.amount) : formatUsd(exp.amount)}</td>
+                    <td class="py-3 px-4 font-mono text-slate-600">${escapeHtml(exp.date)}</td>
+                    <td class="py-3 px-4 text-slate-700">${escapeHtml(exp.by || '')}</td>
+                    <td class="py-3 px-4">
+                        <button type="button" onclick="deleteExpense('${exp.id}')" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-extrabold">حذف</button>
+                    </td>
+                </tr>
+            `).join('') || `<tr><td colspan="5" class="py-6 px-4 text-center text-slate-400 font-bold">لا توجد مصاريف مسجلة</td></tr>`;
+        }
+
+        function deleteExpense(expenseId) {
+            STATE.expenses = STATE.expenses.filter(e => e.id !== expenseId);
+            saveState();
+            renderExpensesTab();
+            showToast('تم حذف المصروف');
+        }
+
+        function renderVaultTab() {
+            const usdCard = document.getElementById('vaultUsdBalanceCard');
+            const egpCard = document.getElementById('vaultEgpBalanceCard');
+            const tbody = document.getElementById('vaultTransactionsBody');
+
+            if (usdCard) usdCard.textContent = formatUsd(STATE.vaultUsd);
+            if (egpCard) egpCard.textContent = formatEgp(STATE.vaultEgp);
+
+            if (!tbody) return;
+            tbody.innerHTML = STATE.vaultTransactions.map(tx => {
+                const isDeposit = tx.type === 'deposit';
+                const amtText = tx.currency === 'EGP' ? formatEgp(tx.amount) : formatUsd(tx.amount);
+                return `
+                    <tr class="hover:bg-slate-50/70">
+                        <td class="py-3 px-4 font-mono text-slate-600">${escapeHtml(tx.date)}</td>
+                        <td class="py-3 px-4">
+                            <span class="px-2.5 py-0.5 rounded-lg text-[11px] font-extrabold ${
+                                isDeposit ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'
+                            }">${isDeposit ? 'إيداع (+)' : 'سحب (-)'}</span>
+                        </td>
+                        <td class="py-3 px-4 font-bold text-slate-800">${escapeHtml(tx.note)}</td>
+                        <td class="py-3 px-4 font-mono font-extrabold ${isDeposit ? 'text-emerald-700' : 'text-rose-700'}">${isDeposit ? '+' : '-'}${amtText}</td>
+                        <td class="py-3 px-4 text-slate-700">${escapeHtml(tx.by || '')}</td>
+                    </tr>
+                `;
+            }).join('') || `<tr><td colspan="5" class="py-6 px-4 text-center text-slate-400 font-bold">لا توجد حركات في الخزنة بعد</td></tr>`;
+        }
+
+        function renderInvoicePreview() {
+            const invNo = document.getElementById('invNoInput')?.value || 'INV-2026-001';
+            const customer = document.getElementById('invCustomerInput')?.value || 'ACMA';
+            const bl = document.getElementById('invBlInput')?.value || '—';
+            const ucr = document.getElementById('invUcrInput')?.value || '—';
+            const amount = Math.max(0, parseFloat(document.getElementById('invAmountInput')?.value) || 0);
+            const taxPct = Math.max(0, parseFloat(document.getElementById('invTaxInput')?.value) || 0);
+            const desc = document.getElementById('invDescInput')?.value || '';
+
+            const taxVal = +(amount * (taxPct / 100)).toFixed(2);
+            const totalVal = +(amount + taxVal).toFixed(2);
+
+            if (document.getElementById('prevInvNo')) document.getElementById('prevInvNo').textContent = invNo;
+            if (document.getElementById('prevInvCustomer')) document.getElementById('prevInvCustomer').textContent = customer;
+            if (document.getElementById('prevInvBl')) document.getElementById('prevInvBl').textContent = bl;
+            if (document.getElementById('prevInvUcr')) document.getElementById('prevInvUcr').textContent = ucr;
+            if (document.getElementById('prevInvUser')) document.getElementById('prevInvUser').textContent = STATE.currentUser || 'غير مسجل';
+            if (document.getElementById('prevInvDesc')) document.getElementById('prevInvDesc').textContent = desc;
+            if (document.getElementById('prevInvSubtotal')) document.getElementById('prevInvSubtotal').textContent = formatUsd(amount);
+            if (document.getElementById('prevInvTaxLabel')) document.getElementById('prevInvTaxLabel').textContent = `ضريبة (${taxPct}%)`;
+            if (document.getElementById('prevInvTaxVal')) document.getElementById('prevInvTaxVal').textContent = formatUsd(taxVal);
+            if (document.getElementById('prevInvTotal')) document.getElementById('prevInvTotal').textContent = formatUsd(totalVal);
+        }
+
+        function downloadInvoicePdf() {
+            renderInvoicePreview();
+            const invNo = document.getElementById('prevInvNo')?.textContent || 'INV-2026-001';
+            const customer = document.getElementById('prevInvCustomer')?.textContent || '';
+            const bl = document.getElementById('prevInvBl')?.textContent || '';
+            const ucr = document.getElementById('prevInvUcr')?.textContent || '';
+            const desc = document.getElementById('prevInvDesc')?.textContent || '';
+            const subtotal = document.getElementById('prevInvSubtotal')?.textContent || '';
+            const taxLabel = document.getElementById('prevInvTaxLabel')?.textContent || '';
+            const taxVal = document.getElementById('prevInvTaxVal')?.textContent || '';
+            const total = document.getElementById('prevInvTotal')?.textContent || '';
+
+            const win = window.open('', '_blank', 'width=840,height=680');
+            if (!win) {
+                window.print();
+                return;
+            }
+            win.document.write(`
+                <html lang="ar" dir="rtl"><head><title>${escapeHtml(invNo)}</title>
+                <style>
+                    body{font-family:Arial,sans-serif;padding:28px;color:#0f172a}
+                    .box{background:#f8fafc;border:1px solid #e2e8f0;padding:14px;border-radius:10px;margin:14px 0}
+                    table{width:100%;border-collapse:collapse;margin-top:16px}
+                    th,td{border:1px solid #cbd5e1;padding:10px;text-align:right}
+                    th{background:#f1f5f9}
+                </style></head><body>
+                <h2>الكوثر للخدمات اللوجستية والشحن الدولي</h2>
+                <p><strong>رقم الفاتورة:</strong> ${escapeHtml(invNo)} • <strong>التاريخ:</strong> ${escapeHtml(todayIso())}</p>
+                <div class="box">
+                    <p><strong>العميل:</strong> ${escapeHtml(customer)}</p>
+                    <p><strong>رقم البوليصة (B/L):</strong> ${escapeHtml(bl)}</p>
+                    <p><strong>رقم UCR:</strong> ${escapeHtml(ucr)}</p>
+                </div>
+                <table>
+                    <tr><th>البيان</th><th>القيمة ($)</th></tr>
+                    <tr><td>${escapeHtml(desc)}</td><td>${escapeHtml(subtotal)}</td></tr>
+                    <tr><td>${escapeHtml(taxLabel)}</td><td>${escapeHtml(taxVal)}</td></tr>
+                    <tr><td><strong>الإجمالي المستحق</strong></td><td><strong>${escapeHtml(total)}</strong></td></tr>
+                </table>
+                </body></html>
+            `);
+            win.document.close();
+            win.focus();
+            win.print();
+        }
+
+        function renderTeamTab() {
+            const tbody = document.getElementById('teamTableBody');
+            if (!tbody) return;
+
+            tbody.innerHTML = STAFF_CREDENTIALS.map(m => `
+                <tr class="hover:bg-slate-50/70">
+                    <td class="py-3 px-4 font-extrabold text-navy-950">${escapeHtml(m.name)}</td>
+                    <td class="py-3 px-4 font-bold text-slate-700">${escapeHtml(m.role)}</td>
+                    <td class="py-3 px-4 font-mono font-bold text-marine-700">${escapeHtml(m.username)}</td>
+                    <td class="py-3 px-4"><span class="px-2.5 py-0.5 rounded-lg bg-emerald-100 text-emerald-800 text-[11px] font-extrabold">${escapeHtml(m.status)}</span></td>
+                </tr>
+            `).join('');
+        }
+
+        function handleAddCustomer(event) {
+            event.preventDefault();
+            const nameInput = document.getElementById('custNameInput');
+            const salesInput = document.getElementById('custSalesInput');
+            const countryInput = document.getElementById('custCountryInput');
+            const name = nameInput ? nameInput.value.trim() : '';
+            if (!name) return;
+
+            STATE.customers.unshift({
+                id: 'c_' + Date.now(),
+                name,
+                salesRep: salesInput ? salesInput.value : 'أحمد القصاص',
+                country: countryInput ? countryInput.value.trim() : ''
+            });
+            saveState();
+            if (nameInput) nameInput.value = '';
+            if (countryInput) countryInput.value = '';
+            renderCustomersTab();
+            showToast('تم إضافة العميل بنجاح');
+        }
+
+        function handleAddExpense(event) {
+            event.preventDefault();
+            const titleEl = document.getElementById('expTitleInput');
+            const amountEl = document.getElementById('expAmountInput');
+            const currencyEl = document.getElementById('expCurrencyInput');
+            const dateEl = document.getElementById('expDateInput');
+
+            const title = titleEl ? titleEl.value.trim() : '';
+            const amount = amountEl ? parseFloat(amountEl.value) : 0;
+            const currency = currencyEl ? currencyEl.value : 'USD';
+            const date = (dateEl && dateEl.value) ? dateEl.value : todayIso();
+
+            if (!title || !(amount > 0)) return;
+
+            STATE.expenses.unshift({
+                id: 'exp_' + Date.now(),
+                title,
+                amount: +amount.toFixed(2),
+                currency,
+                date,
+                by: STATE.currentUser
+            });
+
+            if (currency === 'USD') {
+                STATE.vaultUsd = +(STATE.vaultUsd - amount).toFixed(2);
+            } else {
+                STATE.vaultEgp = +(STATE.vaultEgp - amount).toFixed(2);
+            }
+
+            STATE.vaultTransactions.unshift({
+                id: 'vt_' + Date.now(),
+                date,
+                type: 'withdraw',
+                currency,
+                amount: +amount.toFixed(2),
+                note: 'مصروف: ' + title,
+                by: STATE.currentUser
+            });
+
+            saveState();
+            if (titleEl) titleEl.value = '';
+            if (amountEl) amountEl.value = '';
+            renderExpensesTab();
+            renderVaultTab();
+            updateHeaderVaultSummary();
+            showToast('تم تسجيل المصروف وخصمه من الخزنة');
+        }
+
+        function handleVaultTx(event) {
+            event.preventDefault();
+            const typeEl = document.getElementById('vaultTxType');
+            const currEl = document.getElementById('vaultTxCurrency');
+            const amtEl = document.getElementById('vaultTxAmount');
+            const noteEl = document.getElementById('vaultTxNote');
+
+            const type = typeEl ? typeEl.value : 'deposit';
+            const currency = currEl ? currEl.value : 'USD';
+            const amount = amtEl ? parseFloat(amtEl.value) : 0;
+            const note = noteEl ? noteEl.value.trim() : '';
+
+            if (!(amount > 0) || !note) return;
+
+            const delta = type === 'deposit' ? amount : -amount;
+            if (currency === 'USD') {
+                STATE.vaultUsd = +(STATE.vaultUsd + delta).toFixed(2);
+            } else {
+                STATE.vaultEgp = +(STATE.vaultEgp + delta).toFixed(2);
+            }
+
+            STATE.vaultTransactions.unshift({
+                id: 'vt_' + Date.now(),
+                date: todayIso(),
+                type,
+                currency,
+                amount: +amount.toFixed(2),
+                note,
+                by: STATE.currentUser
+            });
+
+            saveState();
+            if (amtEl) amtEl.value = '';
+            if (noteEl) noteEl.value = '';
+            renderVaultTab();
+            updateHeaderVaultSummary();
+            showToast('تم تنفيذ حركة الخزنة');
+        }
+
+        function renderAll() {
+            renderNavLinks();
+            updateHeaderVaultSummary();
+            renderOverviewTab();
+            renderShipmentsTab();
+            renderCollectionTab();
+            renderAccountsTab();
+            renderPayrollTab();
+            renderProfitStatusTab();
+            renderCustomersTab();
+            renderExpensesTab();
+            renderVaultTab();
+            renderInvoicePreview();
+            renderTeamTab();
+            switchTab(activeTabId);
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            const expDateEl = document.getElementById('expDateInput');
+            if (expDateEl && !expDateEl.value) {
+                expDateEl.value = todayIso();
+            }
+            renderAll();
+            if (!STATE.isAuthenticated) {
+                openLoginModal();
+            } else {
+                closeLoginModal();
+            }
+        });
+    </script>
+</body>
+</html>
